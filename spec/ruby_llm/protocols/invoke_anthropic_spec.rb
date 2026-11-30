@@ -621,5 +621,20 @@ RSpec.describe RubyLLM::Protocols::InvokeAnthropic do
         'input_transformations' => [{ 'type' => 'thinking_dropped' }, { 'type' => 'thinking_flagged' }]
       )
     end
+
+    it 'sums the skipped stream events of every segment of a streamed turn' do
+      allow(RubyLLM.logger).to receive(:warn)
+      bad_frame = frame({ ':message-type' => 'event', ':event-type' => 'chunk', ':content-type' => 'application/json' },
+                        JSON.generate('bytes' => Base64.strict_encode64('{broken')))
+      first = [message_start, bad_frame, *text_block(0, 'Part one. '), *message_end(stop_reason: 'pause_turn')]
+      second = [message_start, *text_block(0, 'Part two.'), bad_frame, *message_end]
+      stub_request(:post, "#{runtime}/invoke-with-response-stream")
+        .to_return(stream_reply(first)).then.to_return(stream_reply(second))
+
+      message, = stream
+
+      expect(message.content).to eq('Part one. Part two.')
+      expect(message.skipped_stream_events).to eq(2)
+    end
   end
 end

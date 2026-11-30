@@ -183,7 +183,7 @@ To record these events yourself, set `on_stream_parse_error`. The callable recei
 
 ```ruby
 RubyLLM.configure do |config|
-  config.on_stream_parse_error = ->(event) { StreamEventSkipped.record(event.to_h) }
+  config.on_stream_parse_error = ->(event) { Rails.logger.info(event.to_h) }
 end
 ```
 
@@ -213,8 +213,8 @@ The `site` is one of `RubyLLM::SkippedStreamEvent::SITES`:
 | --- | --- |
 | `:sse_data` | An SSE `data:` payload that is not a JSON object. The `[DONE]` sentinel is never reported. |
 | `:event_payload` | A Bedrock eventstream payload, or its base64 `bytes`, that is not a JSON object |
-| `:event_type_header` | A Bedrock event whose `:event-type` header could not be read |
-| `:exception_type_header` | A Bedrock exception whose `:exception-type` header could not be read |
+| `:event_type_header` | Kept in `SITES` for compatibility with 1.16. Not reported on 2.0. |
+| `:exception_type_header` | Kept in `SITES` for compatibility with 1.16. Not reported on 2.0. |
 | `:content_block_delta` | A Bedrock Converse delta sent as a JSON string that is not a JSON object. Each bad delta is reported once. |
 
 ## Streaming with Tools
