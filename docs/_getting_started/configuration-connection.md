@@ -148,6 +148,14 @@ end
 - On Ruby `<3.2`, RubyLLM warns if set and continues without timeout
 - Helps bound regex execution time when debug logs contain very large payloads
 
+Stream events RubyLLM cannot parse are dropped and logged at warn. To record them, set `on_stream_parse_error` to a callable that receives each `RubyLLM::SkippedStreamEvent`. See [Skipped Stream Events]({% link _core_features/streaming.md %}#skipped-stream-events).
+
+```ruby
+RubyLLM.configure do |config|
+  config.on_stream_parse_error = ->(event) { Rails.logger.info(event.to_h) }
+end
+```
+
 Built-in debug log redaction:
 - Large base64-like blobs are redacted as `[BASE64 DATA]`
 - Large embedding arrays are redacted as `[EMBEDDINGS ARRAY]`

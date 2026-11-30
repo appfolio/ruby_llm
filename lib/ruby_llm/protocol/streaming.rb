@@ -13,10 +13,12 @@ module RubyLLM
         end
       end
 
+      include SkippedStreamEvent::Reporting
+
       module_function
 
       def stream_response(payload, additional_headers = {}, &block)
-        accumulator = StreamAccumulator.new
+        accumulator = @stream_accumulator = StreamAccumulator.new
 
         response = stream_events(stream_url, payload, additional_headers) do |data|
           chunk = build_chunk(data)
@@ -27,6 +29,8 @@ module RubyLLM
         message = accumulator.to_message(response)
         RubyLLM.logger.debug { "Stream completed: #{message.content}" }
         message
+      ensure
+        @stream_accumulator = nil
       end
 
       # Posts +payload+ to +url+ as a server-sent event stream, yielding each
@@ -135,20 +139,21 @@ module RubyLLM
           else
             next if data == '[DONE]'
 
-            parsed = handle_data(data, env)
+            parsed = handle_data(data, env, event_type: type.empty? ? nil : type)
             progress[:started] = true
             yield parsed
           end
         end
       end
 
-      def handle_data(data, env)
+      def handle_data(data, env, event_type: nil)
         parsed = JSON.parse(data)
-        return parsed unless parsed.is_a?(Hash) && parsed.key?('error')
+        return skip_stream_event(:sse_data, data, event_type:) unless parsed.is_a?(Hash)
+        return parsed unless parsed.key?('error')
 
         raise_stream_error(data, parsed, env)
       rescue JSON::ParserError => e
-        RubyLLM.logger.debug { "Failed to parse data chunk: #{e.message}" }
+        skip_stream_event(:sse_data, data, event_type:, error: e)
       end
 
       def handle_error_event(data, env)

@@ -67,6 +67,10 @@ module RubyLLM
     # Chat#with_provider_tools and the model used one.
     attr_reader :server_tool_calls
 
+    # The number of stream events dropped because they could not be parsed,
+    # 0 when nothing was dropped or the reply was not streamed.
+    attr_reader :skipped_stream_events
+
     # The provider-shaped content blocks of this assistant message, kept
     # verbatim when the response used server tools so later requests can
     # replay the turn exactly. +nil+ otherwise.
@@ -110,6 +114,7 @@ module RubyLLM
       @raw_reasoning = options[:raw_reasoning]
       @provider_data = options[:provider_data]
       @finish_reason = options[:finish_reason]&.to_sym
+      @skipped_stream_events = options.fetch(:skipped_stream_events, 0)
       self.ruby_llm_usage_entries = options[:usage_entries] if options[:usage_entries]
       @cache_until_here = options.fetch(:cache_until_here, false)
 

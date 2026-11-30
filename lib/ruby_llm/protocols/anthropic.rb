@@ -82,6 +82,7 @@ module RubyLLM
           tokens: Tokens.aggregate(segments.map(&:tokens)),
           finish_reason: final.finish_reason,
           model: final.model,
+          skipped_stream_events: segments.sum(&:skipped_stream_events),
           raw: final.raw
         )
       end

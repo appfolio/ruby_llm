@@ -194,11 +194,70 @@ RSpec.describe RubyLLM::Protocol::Streaming do
   end
 
   it 'ignores a data chunk that is not valid JSON' do
-    allow(RubyLLM.logger).to receive(:debug)
+    allow(RubyLLM.logger).to receive(:warn)
     handler = test_obj.send(:handle_stream) { |_chunk| nil }
 
     expect { handler.call("data: {broken\n\n", 0, env) }.not_to raise_error
-    expect(RubyLLM.logger).to have_received(:debug)
+    expect(RubyLLM.logger).to have_received(:warn).with(/site=sse_data/)
+  end
+
+  describe 'skipped events' do
+    let(:reported) { [] }
+    let(:accumulator) { RubyLLM::Protocol::StreamAccumulator.new }
+
+    def feed(body)
+      yielded = []
+      test_obj.send(:handle_stream) { |chunk| yielded << chunk }.call(body, 0, env)
+      yielded
+    end
+
+    before do
+      allow(RubyLLM.logger).to receive(:warn)
+      config = RubyLLM::Configuration.new
+      config.on_stream_parse_error = ->(event) { reported << event }
+      test_obj.instance_variable_set(:@config, config)
+      test_obj.instance_variable_set(:@provider, instance_double(RubyLLM::Provider, slug: 'openai'))
+      test_obj.instance_variable_set(:@model, instance_double(RubyLLM::Model, id: 'gpt-6.2-sol'))
+      test_obj.instance_variable_set(:@stream_accumulator, accumulator)
+    end
+
+    it 'reports a data payload that is not valid JSON' do
+      feed("event: response.output_text.delta\ndata: {broken\n\n")
+
+      expect(reported.size).to eq(1)
+      expect(reported.first).to be_frozen
+      expect(reported.first.to_h).to eq(provider: 'openai', model: 'gpt-6.2-sol', site: :sse_data,
+                                        event_type: 'response.output_text.delta', byte_size: 7,
+                                        error_class: 'JSON::ParserError')
+    end
+
+    it 'reports a data payload that is not a JSON object, without an event name or error' do
+      feed("data: true\n\n")
+
+      expect(reported.map(&:to_h)).to eq([{ provider: 'openai', model: 'gpt-6.2-sol', site: :sse_data,
+                                            event_type: nil, byte_size: 4, error_class: nil }])
+    end
+
+    it 'does not report the DONE sentinel' do
+      feed("data: [DONE]\n\n")
+
+      expect(reported).to be_empty
+      expect(accumulator.skipped_events).to eq(0)
+    end
+
+    it 'counts two bad events and keeps every good chunk' do
+      yielded = feed("data: {\"x\":\"a\"}\n\ndata: {broken\n\ndata: {\"x\":\"b\"}\n\ndata: [1]\n\n")
+
+      expect(yielded).to eq(['chunk:a', 'chunk:b'])
+      expect(accumulator.skipped_events).to eq(2)
+      expect(accumulator.to_message(nil).skipped_stream_events).to eq(2)
+    end
+
+    it 'keeps streaming when the hook raises' do
+      test_obj.instance_variable_get(:@config).on_stream_parse_error = ->(_event) { raise 'boom' }
+
+      expect(feed("data: {broken\n\ndata: {\"x\":\"a\"}\n\n")).to eq(['chunk:a'])
+    end
   end
 
   it 'stops at the DONE sentinel without yielding' do

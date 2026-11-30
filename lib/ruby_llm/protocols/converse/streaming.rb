@@ -155,7 +155,7 @@ module RubyLLM
         end
 
         def tool_call_delta_event?(event)
-          event['contentBlockDelta'] || event.dig('delta', 'toolUse')
+          event['contentBlockDelta'] || normalized_delta(event)['toolUse']
         end
 
         def extract_tool_call_start(event)
@@ -225,16 +225,30 @@ module RubyLLM
             event.dig('contentBlockDelta', 'contentBlockIndex')
         end
 
+        # Several extractors read the delta of the same event, so it is
+        # decoded once per event and a bad one is reported once.
         def normalized_delta(event)
+          return @normalized_delta if @normalized_delta_event.equal?(event)
+
+          @normalized_delta_event = event
+          @normalized_delta = decode_delta(event)
+        end
+
+        def decode_delta(event)
           delta = event.dig('contentBlockDelta', 'delta') || event['delta'] || {}
           return delta if delta.is_a?(Hash)
+          return {} unless delta.is_a?(String) && !delta.empty?
 
-          if delta.is_a?(String) && !delta.empty?
-            JSON.parse(delta)
-          else
-            {}
-          end
-        rescue JSON::ParserError
+          parsed = JSON.parse(delta)
+          return parsed if parsed.is_a?(Hash)
+
+          skip_delta(delta)
+        rescue JSON::ParserError => e
+          skip_delta(delta, error: e)
+        end
+
+        def skip_delta(delta, error: nil)
+          skip_stream_event(:content_block_delta, delta, event_type: 'contentBlockDelta', error:)
           {}
         end
       end

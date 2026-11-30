@@ -324,6 +324,66 @@ RSpec.describe RubyLLM::Protocols::InvokeAnthropic do
     end
   end
 
+  describe 'skipped stream events' do
+    let(:reported) { [] }
+
+    def bad_bytes_frame(bytes)
+      frame({ ':message-type' => 'event', ':event-type' => 'chunk', ':content-type' => 'application/json' },
+            JSON.generate('bytes' => Base64.strict_encode64(bytes)))
+    end
+
+    before do
+      allow(RubyLLM.logger).to receive(:warn)
+      RubyLLM.config.on_stream_parse_error = ->(event) { reported << event }
+    end
+
+    after { RubyLLM.config.on_stream_parse_error = nil }
+
+    it 'reports two bad events, counts them on the message and keeps every good chunk' do
+      stub_invoke_stream([message_start, bad_bytes_frame('{broken'), *text_block(0, 'Hello'),
+                          bad_bytes_frame('"just a string"'), *message_end])
+
+      message, chunks = stream
+
+      expect(chunks.filter_map(&:content).join).to eq('Hello')
+      expect(message.content).to eq('Hello')
+      expect(message.skipped_stream_events).to eq(2)
+      expect(reported).to all(be_frozen)
+      expect(reported.map(&:to_h)).to eq(
+        [{ provider: 'bedrock', model: model_id, site: :event_payload, event_type: 'chunk',
+           byte_size: JSON.generate('bytes' => Base64.strict_encode64('{broken')).bytesize,
+           error_class: 'JSON::ParserError' },
+         { provider: 'bedrock', model: model_id, site: :event_payload, event_type: 'chunk',
+           byte_size: JSON.generate('bytes' => Base64.strict_encode64('"just a string"')).bytesize,
+           error_class: nil }]
+      )
+    end
+
+    it 'finishes the stream when the hook raises' do
+      RubyLLM.config.on_stream_parse_error = ->(_event) { raise 'boom' }
+      stub_invoke_stream([message_start, bad_bytes_frame('{broken'), *text_block(0, 'Hello'), *message_end])
+
+      message, = stream
+
+      expect(message.content).to eq('Hello')
+      expect(message.skipped_stream_events).to eq(1)
+      expect(RubyLLM.logger)
+        .to have_received(:warn).with('RubyLLM on_stream_parse_error hook raised RuntimeError: boom')
+    end
+
+    it 'counts zero on a clean stream and on a reply that was not streamed' do
+      stub_invoke_stream([message_start, *text_block(0, 'Hello'), *message_end])
+      stub_invoke
+
+      streamed, = stream
+      synced = protocol.complete([user_message], tools: {}, temperature: nil)
+
+      expect(streamed.skipped_stream_events).to eq(0)
+      expect(synced.skipped_stream_events).to eq(0)
+      expect(reported).to be_empty
+    end
+  end
+
   describe 'streaming' do
     it 'streams a text reply' do
       stub_invoke_stream([message_start, *text_block(0, 'Hello'), *message_end(usage: { 'input_tokens' => 42,

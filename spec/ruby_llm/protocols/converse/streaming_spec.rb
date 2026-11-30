@@ -338,9 +338,85 @@ RSpec.describe RubyLLM::Protocols::Converse::Streaming do
     end
 
     it 'returns nil for an undecodable payload' do
-      allow(RubyLLM.logger).to receive(:debug)
+      allow(RubyLLM.logger).to receive(:warn)
 
       expect(streaming.send(:decode_event_payload, 'not json')).to be_nil
+    end
+  end
+
+  describe 'skipped events' do
+    let(:reported) { [] }
+    let(:accumulator) { RubyLLM::Protocol::StreamAccumulator.new }
+
+    def frame_decoder(payload, headers: {})
+      frame = Struct.new(:headers, :payload).new(headers, StringIO.new(payload))
+      frames = [[frame, true]]
+      decoder = Object.new
+      decoder.define_singleton_method(:decode_chunk) { |_chunk = nil| frames.shift }
+      decoder
+    end
+
+    before do
+      allow(RubyLLM.logger).to receive(:warn)
+      config = RubyLLM::Configuration.new
+      config.on_stream_parse_error = ->(event) { reported << event }
+      streaming.instance_variable_set(:@config, config)
+      streaming.instance_variable_set(:@provider, instance_double(RubyLLM::Provider, slug: 'bedrock'))
+      streaming.instance_variable_set(:@stream_accumulator, accumulator)
+    end
+
+    it 'reports an event payload that is not valid JSON with its event type header' do
+      decoder = frame_decoder('not json', headers: { ':message-type' => 'event', ':event-type' => 'contentBlockDelta' })
+
+      expect(streaming.send(:decode_events, decoder, 'frame')).to eq([])
+      expect(reported.map(&:to_h)).to eq([{ provider: 'bedrock', model: 'bedrock-test-model', site: :event_payload,
+                                            event_type: 'contentBlockDelta', byte_size: 8,
+                                            error_class: 'JSON::ParserError' }])
+      expect(accumulator.skipped_events).to eq(1)
+    end
+
+    it 'reports base64 bytes that do not decode to JSON' do
+      payload = { 'bytes' => Base64.strict_encode64('{broken') }.to_json
+
+      expect(streaming.send(:decode_event_payload, payload, event_type: 'chunk')).to be_nil
+      expect(reported.first.to_h).to include(site: :event_payload, event_type: 'chunk',
+                                             byte_size: payload.bytesize, error_class: 'JSON::ParserError')
+    end
+
+    it 'reports a payload that decodes to something other than a JSON object' do
+      expect(streaming.send(:decode_event_payload, '[1,2]')).to be_nil
+      expect(reported.first.to_h).to include(site: :event_payload, event_type: nil, byte_size: 5, error_class: nil)
+    end
+
+    it 'does not report an exception frame whose message is not JSON' do
+      decoder = frame_decoder('Too many requests',
+                              headers: { ':message-type' => 'exception', ':exception-type' => 'throttlingException' })
+
+      expect(streaming.send(:decode_events, decoder, 'frame'))
+        .to eq([{ 'throttlingException' => { 'message' => 'Too many requests' } }])
+      expect(reported).to be_empty
+    end
+
+    it 'reports one bad delta once' do
+      chunk = streaming.send(:build_chunk, { 'contentBlockIndex' => 0, 'delta' => '{broken' })
+
+      expect(chunk.content).to be_nil
+      expect(reported.map(&:to_h)).to eq([{ provider: 'bedrock', model: 'bedrock-test-model',
+                                            site: :content_block_delta, event_type: 'contentBlockDelta',
+                                            byte_size: 7, error_class: 'JSON::ParserError' }])
+      expect(accumulator.skipped_events).to eq(1)
+    end
+
+    it 'reports a bad delta inside a contentBlockDelta with a block index once' do
+      streaming.send(:build_chunk, { 'contentBlockDelta' => { 'contentBlockIndex' => 1, 'delta' => '{broken' } })
+
+      expect(reported.size).to eq(1)
+    end
+
+    it 'reports a delta string that is not a JSON object' do
+      streaming.send(:build_chunk, { 'contentBlockDelta' => { 'delta' => '"hi"' } })
+
+      expect(reported.first.to_h).to include(site: :content_block_delta, byte_size: 4, error_class: nil)
     end
   end
 

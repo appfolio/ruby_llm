@@ -20,6 +20,7 @@ After reading this guide, you will know:
 *   How the final accumulated message is handled.
 *   How to integrate streaming with web frameworks like Rails and Sinatra.
 *   How streaming interacts with Tools.
+*   How to observe stream events RubyLLM could not parse.
 *   Performance considerations for streaming.
 
 ## Basic Streaming
@@ -169,6 +170,52 @@ end
 ```
 
 Refer to the [Error Handling Guide]({% link _advanced/error-handling.md %}) for details on specific error types.
+
+## Skipped Stream Events
+
+A provider occasionally sends a stream event that cannot be decoded: truncated JSON, a payload that is not a JSON object, or a Bedrock delta that does not parse. RubyLLM drops the event, keeps streaming, and logs a warning with the event's fields. The payload itself is never logged, only its size.
+
+```
+RubyLLM skipped a stream event it could not parse: provider=bedrock model=us.anthropic.claude-opus-5-5 site=event_payload event_type=chunk byte_size=412 error_class=JSON::ParserError
+```
+
+To record these events yourself, set `on_stream_parse_error`. The callable receives a frozen `RubyLLM::SkippedStreamEvent` for every dropped event:
+
+```ruby
+RubyLLM.configure do |config|
+  config.on_stream_parse_error = ->(event) { StreamEventSkipped.record(event.to_h) }
+end
+```
+
+An exception raised by the hook is logged at warn and never ends the stream.
+
+The final message counts how many events were dropped while it streamed. The count is `0` when nothing was dropped and for replies that were not streamed:
+
+```ruby
+response = chat.ask("Tell me a story") { |chunk| print chunk.content }
+response.skipped_stream_events # => 0
+```
+
+A `SkippedStreamEvent` has these fields:
+
+| Field | Description |
+| --- | --- |
+| `provider` | Provider slug, such as `"bedrock"` |
+| `model` | Model id |
+| `site` | Where the event was dropped, one of the sites below |
+| `event_type` | The SSE `event:` name or the Bedrock `:event-type` header, or `nil` |
+| `byte_size` | Size of the dropped payload in bytes |
+| `error_class` | Class name of the decoding error, or `nil` when the payload decoded but was not a JSON object |
+
+The `site` is one of `RubyLLM::SkippedStreamEvent::SITES`:
+
+| Site | Dropped |
+| --- | --- |
+| `:sse_data` | An SSE `data:` payload that is not a JSON object. The `[DONE]` sentinel is never reported. |
+| `:event_payload` | A Bedrock eventstream payload, or its base64 `bytes`, that is not a JSON object |
+| `:event_type_header` | A Bedrock event whose `:event-type` header could not be read |
+| `:exception_type_header` | A Bedrock exception whose `:exception-type` header could not be read |
+| `:content_block_delta` | A Bedrock Converse delta sent as a JSON string that is not a JSON object. Each bad delta is reported once. |
 
 ## Streaming with Tools
 
