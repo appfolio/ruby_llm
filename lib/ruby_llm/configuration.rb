@@ -299,6 +299,14 @@ module RubyLLM
     # setting a value logs a warning.
     option :log_regexp_timeout, -> { Regexp.respond_to?(:timeout) ? (Regexp.timeout || 1.0) : nil }
 
+    ##
+    # :attr_accessor: on_stream_parse_error
+    #
+    # Callable that receives a RubyLLM::SkippedStreamEvent for each stream
+    # event a parser could not decode and dropped. An exception it raises
+    # is logged and never ends the stream. Default: +nil+.
+    option :on_stream_parse_error, nil
+
     def initialize # :nodoc:
       self.class.send(:defaults).each do |key, default|
         value = default.respond_to?(:call) ? instance_exec(&default) : default

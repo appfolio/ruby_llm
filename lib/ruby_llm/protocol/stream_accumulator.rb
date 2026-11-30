@@ -6,7 +6,7 @@ require 'securerandom'
 module RubyLLM
   class Protocol
     class StreamAccumulator # :nodoc:
-      attr_reader :content, :model, :tool_calls
+      attr_reader :content, :model, :tool_calls, :skipped_events
 
       def initialize
         @content = +''
@@ -27,6 +27,7 @@ module RubyLLM
         @finish_reason = nil
         @latest_tool_call_id = nil
         @tool_call_ids_by_index = {}
+        @skipped_events = 0
       end
 
       def add(chunk)
@@ -42,6 +43,10 @@ module RubyLLM
         @finish_reason = chunk.finish_reason if chunk.finish_reason
         count_tokens chunk
         RubyLLM.logger.debug { inspect } if RubyLLM.config.log_stream_debug
+      end
+
+      def skip_event
+        @skipped_events += 1
       end
 
       def to_message(response)
@@ -68,6 +73,7 @@ module RubyLLM
           finish_reason: @finish_reason,
           model: model,
           tool_calls: tool_calls_from_stream(response),
+          skipped_stream_events: skipped_events,
           raw: response
         )
       end

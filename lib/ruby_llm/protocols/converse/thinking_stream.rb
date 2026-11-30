@@ -18,7 +18,7 @@ module RubyLLM
 
           start = part.dig('start', 'reasoningContent')
           @blocks[index] = Support::Utils.deep_dup(start) if start
-          delta = part.dig('delta', 'reasoningContent')
+          delta = part['delta']['reasoningContent'] if part['delta'].is_a?(Hash)
           append_delta(index, delta) if delta
         end
 

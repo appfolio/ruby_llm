@@ -12,12 +12,14 @@ module RubyLLM
       # +stream_url+ and +build_chunk+, which turns one decoded event into a
       # Chunk.
       module EventStream
+        include SkippedStreamEvent::Reporting
+
         ErrorResponse = Struct.new(:body, :status)
 
         private
 
         def eventstream_response(payload, additional_headers = {}, &block)
-          accumulator = RubyLLM::Protocol::StreamAccumulator.new
+          accumulator = @stream_accumulator = RubyLLM::Protocol::StreamAccumulator.new
           decoder = event_stream_decoder
           body = JSON.generate(payload)
           progress = {}
@@ -45,6 +47,8 @@ module RubyLLM
           message = accumulator.to_message(response)
           RubyLLM.logger.debug { "Stream completed: #{message.content}" }
           message
+        ensure
+          @stream_accumulator = nil
         end
 
         def event_stream_decoder
@@ -136,10 +140,14 @@ module RubyLLM
 
           exception_type = stream_exception_type(message)
           payload = message.payload.read
-          event = decode_event_payload(payload)
-          return event unless exception_type
+          unless exception_type
+            return decode_event_payload(payload, event_type: event_header(message.headers, ':event-type'))
+          end
 
-          { exception_type => event || { 'message' => payload.to_s } }
+          event = parse_event_payload(payload)
+          { exception_type => event.is_a?(Hash) ? event : { 'message' => payload.to_s } }
+        rescue JSON::ParserError
+          { exception_type => { 'message' => payload.to_s } }
         end
 
         # Failures the API does not model arrive as an error frame instead,
@@ -167,17 +175,20 @@ module RubyLLM
           header.respond_to?(:value) ? header.value : header
         end
 
-        def decode_event_payload(payload)
-          outer = JSON.parse(payload)
+        def decode_event_payload(payload, event_type: nil)
+          event = parse_event_payload(payload)
+          return event if event.is_a?(Hash)
 
-          if outer['bytes'].is_a?(String)
-            JSON.parse(Base64.decode64(outer['bytes']))
-          else
-            outer
-          end
+          skip_stream_event(:event_payload, payload, event_type:)
         rescue JSON::ParserError => e
-          RubyLLM.logger.debug { "Failed to decode Bedrock stream event payload: #{e.message}" }
-          nil
+          skip_stream_event(:event_payload, payload, event_type:, error: e)
+        end
+
+        def parse_event_payload(payload)
+          outer = JSON.parse(payload)
+          return outer unless outer.is_a?(Hash) && outer['bytes'].is_a?(String)
+
+          JSON.parse(Base64.decode64(outer['bytes']))
         end
 
         def stream_error_event?(event)

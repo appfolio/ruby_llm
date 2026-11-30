@@ -225,6 +225,7 @@ RubyLLM.configure do |config|
   config.log_level = Symbol
   config.log_stream_debug = Boolean
   config.log_regexp_timeout = Numeric  # Ruby 3.2+ support
+  config.on_stream_parse_error = Proc  # receives each RubyLLM::SkippedStreamEvent
 end
 ```
 
