@@ -389,7 +389,8 @@ RSpec.describe RubyLLM::Providers::Bedrock do
       provider = build_bedrock
 
       %w[openai.gpt-6-luna openai.gpt-6-sol openai.gpt-6.1-sol openai.gpt-6.1-terra
-         openai.gpt-6.2-sol openai.gpt-6.2-astra].each do |id|
+         openai.gpt-6.2-sol openai.gpt-6.2-astra
+         openai.gpt-6.3-astra].each do |id|
         expect(provider.protocol_for(model_double(id))).to be(RubyLLM::Protocols::MantleResponses)
       end
     end
@@ -412,7 +413,8 @@ RSpec.describe RubyLLM::Providers::Bedrock do
 
       it 'matches openai.gpt-6.x ids' do
         %w[openai.gpt-6-luna openai.gpt-6-sol openai.gpt-6.1-sol openai.gpt-6.1-terra
-           openai.gpt-6.2-sol openai.gpt-6.2-astra].each do |id|
+           openai.gpt-6.2-sol openai.gpt-6.2-astra
+           openai.gpt-6.3-astra].each do |id|
           expect(bedrock.send(:mantle_only_model?, model_double(id))).to be(true)
         end
       end

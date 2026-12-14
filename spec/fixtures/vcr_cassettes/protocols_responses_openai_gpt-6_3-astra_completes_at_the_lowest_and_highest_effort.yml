@@ -1,0 +1,107 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-mantle.us-east-1.api.aws/openai/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"model":"openai.gpt-6.3-astra","input":[{"role":"user","content":"Reply
+        with exactly: OK"}],"stream":false,"store":false,"include":["reasoning.encrypted_content"],"reasoning":{"effort":"low"}}'
+    headers:
+      X-Amz-Date:
+      - 20261214T184948Z
+      X-Amz-Content-Sha256:
+      - 729bb6f10fc0336c07cf1e89058c191071425385fa4715a97c1748b3fab8b68d
+      X-Amz-Security-Token:
+      - "<AWS_SESSION_TOKEN>"
+      Authorization:
+      - AWS4-HMAC-SHA256 Credential=<AWS_ACCESS_KEY_ID>/<DATE>/<AWS_REGION>/bedrock/aws4_request,
+        SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<AWS_SIGV4_SIGNATURE>
+      Content-Type:
+      - application/json
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 14 Dec 2026 18:49:50 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1259'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - "<X_REQUEST_ID>"
+      X-Request-Id:
+      - "<X_REQUEST_ID>"
+      Vary:
+      - origin, access-control-request-method, access-control-request-headers
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Expose-Headers:
+      - x-amzn-requestid,x-request-id,date,x-amzn-usage-reservation-quota,x-amzn-usage-reservation-remaining-quota,x-amzn-usage-reservation-spillover,x-amzn-gateway-arn,x-amzn-gateway-limit-name,x-amzn-gateway-limit-unit,x-amzn-gateway-limit,x-amzn-gateway-limit-remaining,x-amzn-gateway-limit-used-percent,x-amzn-gateway-limit-refill,x-amzn-gateway-limit-reset-at,retry-after,x-codex-primary-used-percent,x-codex-primary-window-minutes,x-codex-primary-reset-at,anthropic-ratelimit-unified-status,anthropic-ratelimit-unified-reset,anthropic-ratelimit-unified-representative-claim,anthropic-ratelimit-unified-overage-status,anthropic-ratelimit-unified-overage-reset,anthropic-ratelimit-unified-overage-utilization,anthropic-ratelimit-unified-overage-surpassed-threshold,x-amzn-gateway-retries,x-amzn-gateway-retries-effective,x-amzn-gateway-retry-reason,retry-after-ms,x-should-retry,x-amzn-gateway-circuit,x-amzn-gateway-provider,x-amzn-gateway-refusal
+    body:
+      encoding: UTF-8
+      string: '{"background":false,"billing":{"payer":"developer"},"completed_at":1797274190,"created_at":1797274189,"error":null,"frequency_penalty":0.0,"id":"resp_j5jtnc7fpdq3qilrgixj4apzut2477dlckf44j2u7c7k3u3xujsa","incomplete_details":null,"input_transformations":[],"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"metadata":{},"model":"openai.gpt-6.3-astra","object":"response","output":[{"content":[{"annotations":[],"logprobs":[],"text":"OK","type":"output_text"}],"id":"msg_33a67d4c09215489b71cc2e47b9deb59","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"summary":null,"effort":"low","context":"all_turns"},"safety_identifier":null,"service_tier":"default","status":"completed","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":{"input_tokens":11,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":4,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":15},"user":null,"moderation":null}'
+  recorded_at: Mon, 14 Dec 2026 18:49:50 GMT
+- request:
+    method: post
+    uri: https://bedrock-mantle.us-east-1.api.aws/openai/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"model":"openai.gpt-6.3-astra","input":[{"role":"user","content":"Reply
+        with exactly: OK"}],"stream":false,"store":false,"include":["reasoning.encrypted_content"],"reasoning":{"effort":"max"}}'
+    headers:
+      X-Amz-Date:
+      - 20261214T184950Z
+      X-Amz-Content-Sha256:
+      - 4ec4c6eb0938778af10c827cba3e0c5d464b5226cd94434fd601fe09609e8605
+      X-Amz-Security-Token:
+      - "<AWS_SESSION_TOKEN>"
+      Authorization:
+      - AWS4-HMAC-SHA256 Credential=<AWS_ACCESS_KEY_ID>/<DATE>/<AWS_REGION>/bedrock/aws4_request,
+        SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<AWS_SIGV4_SIGNATURE>
+      Content-Type:
+      - application/json
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 14 Dec 2026 18:49:52 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '6419'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - "<X_REQUEST_ID>"
+      X-Request-Id:
+      - "<X_REQUEST_ID>"
+      Vary:
+      - origin, access-control-request-method, access-control-request-headers
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Expose-Headers:
+      - x-amzn-requestid,x-request-id,date,x-amzn-usage-reservation-quota,x-amzn-usage-reservation-remaining-quota,x-amzn-usage-reservation-spillover,x-amzn-gateway-arn,x-amzn-gateway-limit-name,x-amzn-gateway-limit-unit,x-amzn-gateway-limit,x-amzn-gateway-limit-remaining,x-amzn-gateway-limit-used-percent,x-amzn-gateway-limit-refill,x-amzn-gateway-limit-reset-at,retry-after,x-codex-primary-used-percent,x-codex-primary-window-minutes,x-codex-primary-reset-at,anthropic-ratelimit-unified-status,anthropic-ratelimit-unified-reset,anthropic-ratelimit-unified-representative-claim,anthropic-ratelimit-unified-overage-status,anthropic-ratelimit-unified-overage-reset,anthropic-ratelimit-unified-overage-utilization,anthropic-ratelimit-unified-overage-surpassed-threshold,x-amzn-gateway-retries,x-amzn-gateway-retries-effective,x-amzn-gateway-retry-reason,retry-after-ms,x-should-retry,x-amzn-gateway-circuit,x-amzn-gateway-provider,x-amzn-gateway-refusal
+    body:
+      encoding: UTF-8
+      string: '{"background":false,"billing":{"payer":"developer"},"completed_at":1797274192,"created_at":1797274190,"error":null,"frequency_penalty":0.0,"id":"resp_ta6spdeuspme3bzvv5evlalls5ofu66clmoi3tdva62onhdtyeca","incomplete_details":null,"input_transformations":[],"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"metadata":{},"model":"openai.gpt-6.3-astra","object":"response","output":[{"content":[],"encrypted_content":"rsn_eyJhbGciOiJFUzI1NiIsInR5cCI6ImFyY2grandzIiwicHJvZmlsZSI6ImFyY2gtMSIsImlzcyI6ImF3cyIsImtpZCI6ImJHcHNBUFZnSV9jOXBUYVJCZ1U0dFZpQ1kxb1lEOWRhbWZHY09UUGI0cEkiLCJjZXJ0aWZpY2F0ZSI6ImV5SmhiR2NpT2lKRlV6STFOaUlzSW5SNWNDSTZJbUZ5WTJndGMybG5ibVZ5SzJwM2N5SXNJbkJ5YjJacGJHVWlPaUpoY21Ob0xURWlMQ0pwYzNNaU9pSmhkM01pTENKcmFXUWlPaUppWTNWeFQxSjBWVGxOZURKeFoySmhVRWxpVURaTVIwVnZlbVY0UW13MFpIcFdXa0ZGWjFZMWJtcFJJbjAuZXlKcWQyc2lPbnNpYTNSNUlqb2lSVU1pTENKamNuWWlPaUpRTFRJMU5pSXNJbmdpT2lJdFEwbHdTQzExU25aclUwWnZVR0pyVG5vNWQzQXRSM2hRVTIxclduWTVPVFJoZGxGdmRFY3pVelZ2SWl3aWVTSTZJbU5rWlVaQmFXdFZWVFZMVDJWd2REUnZhRVZXTW00dGVVNHpiMkkxTkRSVVVFNXFOM3BuUnpSSU5qUWlMQ0oxYzJVaU9pSnphV2NpTENKaGJHY2lPaUpGVXpJMU5pSXNJbXRwWkNJNkltSkhjSE5CVUZablNWOWpPWEJVWVZKQ1oxVTBkRlpwUTFreGIxbEVPV1JoYldaSFkwOVVVR0kwY0VraWZTd2ljSEp2ZG1sa1pYSnpJanBiSW05aGFTSmRMQ0ozY21sMFpWOW1jbTl0SWpveE56azNNVGt4TmpVM0xDSjNjbWwwWlY5MWJuUnBiQ0k2TVRjNU56STNPREExTnl3aWNtVmhaRjkxYm5ScGJDSTZNVGc1TWpFMk1EQXdNSDAuQlAwTHpic3dqSW5HS01sQnJHVkZtY2lFNzlBZncwX2RCNzhrS3pYa1RtWld1Y1lxdzBSVXVPeV9fYjBGUnNpdkFNdWNSNXRsdlJJR0pkNElIUGUyQVEiLCJpc3NfbWV0YSI6eyJyb3V0aW5nIjoiSUFENjU1MzUifX0.eyJwcm90ZWN0ZWQiOiJleUppY21GdVkyaGZhV1FpT2lKc05HbzBOSHBoVTBSd1oyWjRaMEY1TFRGMmJWaEJJaXdpYzJGc2RDSTZJa0pMV1dOUVUzRlVVMFJtWDBwUWN6UjJSRFJsT0hCRFJuZGZUV0UwWTBkTlIwZEpSalZ4TkRGb1luTWlMQ0pqYjI1MFpXNTBYMjV2Ym1ObElqb2lMVVZCVEdWT2RsZEpUbm81VFZoblNpSXNJbkpsWTJsd2FXVnVkSE1pT2x0N0luQnNZWFJtYjNKdElqb2lZWGR6SWl3aWEybGtJam9pUnpaRlNHMWtaWEZGVkRGSFZ6TlBia2hIWDNZNVVrOVBORUpwWm5OamEzUklaRWRqYVU5WE1ubGFOQ0lzSW1WdVkzSjVjSFJsWkY5aWNtRnVZMmdpT2lKNVpTMUpTbFF4YTFWMVQycE9VRFl5Y2tSRFVsSklkWEJLZGtaV1RsUnBVMWR5T0d4RE5uZHphMHg1ZVVZMFVEVlNURkpyU1RObFFYZDJNRlF5WWxsa1FtaFliV2t4YTBocloyUnZXVGRsTXpFdFRYQkZNVmR2UTFSMlVFWnJaR1JUT0ZsT1MzSmhaVFpDWkc4MFNIWlVWR0puUzFsTmVEVTNkRXBWVG1FMVVXOUNjbVl5TFc1VFN6WmhNVFZ5YVc5V1JUbE5kVWx4YVcxU1ZVSXlSbWh2T1RaSGRWWTBPVWw1UzNwSVdVOXdiWG81TjBSR1pFOXZSVFF4WHkxWldXOUNibk55ZW1odFRsSnFhak15YUV0dVFWbDRWWFJWTW01ZlFVeGxhRmczUlZGUFFuRXhSMk56VUhaaFpFVndkbFJNUlZoa1JHSkZlVTFxYmxKclRESllRbTlUTTAxM01HWnlMVWR3UW05MlZVRTRVMDU1ZVZsNVh6Wk9YM0JxWjFWMVEzUmFURGhPTVhOd2VGTkZOazVUTVZWdGRGUkVObG8xTTNKR1IzWnJOR1pqZEZwSmJYTndOREp6VlhwRmJXTkZaa2xtTkRkQlVFTk9lak4wTVRKUFdsSnVTbWxaUmpOSlMwWlZOR001TlZsd2JWZExWR05PTlhwWVpHWlFRMGQ2VGpKQmJDMXdXRU42V1V0Q2QyVTFhbGt5WWtFM1Iyd3pkSGRmWjNSRlkwbGljME5RTVdKdWIzZ3lNRWxxTUcxbk9YQk1TVkZYZUhZMldVSmtiVloxWlhveFIwUjVZVVZRWldac05HTkZiblpvUzI5R1VWUk5hWFJMTFZKTU4wNTJkM010TlVVdFQybEVaalJ2UjBaUFUxUndhSGRXY2prNFRqSTNRV1JoUnlKOVhYMCIsImNpcGhlcnRleHQiOiI1alRmeWh3ZHVQenZOdHlDbFROZzBlWDlQaUJSb0tISWQySnFsdEpJWEExU1RfTDBPOWZGcUtKYkdVZ2YtbmJnV1VkczNNbk1ldkdmUmxCS2VoUkIzV1ppVW1EYld4d29RYVJJQVRyeWlnQUVDWVplVDI1NWlGZjRHc1BMLUNOS1JsSUNZMEtQc1FIcDVRY1ZqUEdGNDFTOHQ1eVBOdkhOeGwzeVFSNXdDMlBBV3ZnTl9LWmVoZTRYSWRvMzFrVVN3NzBkRktCMGVwaU9Ua3pnUlNvcUNIS29oZ2Y2bUp1RGJUSGw4dEMtYjZTMXptemgxdzhQdXRQNENXTXctaVdma2JOTFkxZkdiRWJzWnJteHNOLXBmdHJXa0tOYmtYeTFKcEhFaU1EcTR3SzZNS3NZVFRyNEs4WjN5QzJZazI0TXRmNEluVmRLc2ZXM0M2NmdkNF9tVXM0ci1HM29FbHdCRkxrX3loSEJuRVJjVjRNQ1BCUi11SEhWWDlnME5BWG0zYTNqeVNxeUFiR3hpSWd4U0kwRHVRNl9xVlJVVm5hc2FTaXd5MUdFOUNoeEVlTzlpVFVXUldoNEFmdnlKeWdaM1EyYXdkci1xVEZ2SG8xZ1g2cXB2aDdsTGM0a29fck9kRVJ5M1VGcWdHRm1MbHdiai1aUDVZblhXZEQ1WjV2WDRQaFdjaVBnS2hucTFrZ0txd3ZRelhzSmNna0w1MUM5TnhBRld2SjNzT0RhZjJGV0tjYU9xTEsxU1V4SEJXV1ZfX2RHRlVPTnpZTzNyak5tQThBS1lZdzFURDZwSTdPNmFrRUU4OEtuck14aHRTdFdwcUdLQ2JaSnpxT1I0aEZZZ1RQNUJGMzNONGl1RW1Pd0VuSE9POUk1VGZnaTR3aEVLeDZCR1JYNkFYVmlmYXQ0ZTB1ZEt3a0YwaExmRDdMbjBsc2lxVHZZR1B1T1ZScTAxaGRiLUc3cDMtNzNkTGJYbGdRS0w0ZzRkVXZ3M2JScDEzbzdoRlZvY3owaHBIOE1IcXF4N05FeVJUYUNUdUdueENJVkhjMC1VQ0d3bFFpTU5PVElseUd3Yk54VldzTVhicEZwV2Y2aFFkR2JJWjFnc2hfTFNveHJwTnlTa2NBb3NGazJZVGw5QnU1M0p0cUNUSFIxbFAtQTJHV3dYWjRRVkVlMUJQUXU1bUUxXzJMZ21zQUl2N1liRUtMQlNmTWNYU1hlTTVPSVRsUWk0VFp5Y2RFNktSampPQWdmNzZmSFliN3ZJcGtLMWZDZHZmLXc2RXJfRnZNTmluX1pPTEtUTVpGZ2FqaWt6MTJJNmlzSi1fNHM4RU5xRmNDY2NQUjh4YW5MWGM1N1UyV2lxWnp6S1ZXUURxSWx4Ny1pell3bEJkNnEySkd1ZWVKcjlLTTlRSXpvN0Zad3lFVUpKUUtJTDBiZEhTakRDbHZtcEVFX1YwZ19kMEpSc2ZPdHVvQ2FNenhTRHdmcDVqb2wtLUp3RmJ4WnZRRUI5djBPT3N4Q18zeWwtS0tJZmxnWmg3ZVNZak1saktXdklEQ0xyMnZ4aDRwU0V0UnpEanY1Wk0tLTI1T0J5QUZUX05UUUdfZVNvMzVMcUppTTFVYlZnMDRkci1DVF9wRDdRUGN4UWZxUTh5VDNFUFlRTkxQNlkzQVA3M0tJUHIxTnEwWU5iYjRjNmI0NUM2VU13YkgyMW82T2dkLU1HWDBXWmp2S2hleVM2bGMyZUZtaW9PVWhuZ1B4Z3VBd2ZHS3JmQkZKOFBOZWU5Ul9lbHRLWkEyU3R2OXBneGpqdDlySWt3RnE5bjdMVmVFMFBZSEdyR0poMlkxMldURTk2d3cxTGN6UnNZd003cHhPbE1WRjZjZ2xSLXN0cWtvS2kyaDI2ZXMtSlFZOVV4b2xhTFZJQ1VHdV9ZNHVXcFNmRFp2b09SRmJWYnBRbS1ZUm1nVDM1OWx6RjJzYkcxR01zZHhQc29oNnY5QUJzaC1lLWFqWE5lLXNORjVMSUlGX1NKMGZwUmRVMkVIXzBuV2c5cjNwV2hBcGJ4WUNPQjJhZldHTWxvSVdWb1VNSTZTOEVCYnNHZVFyM29MN3hXNWpNSV81NHVmSXVJQUhaRE1oSFlxUzZTU1VWNUZhYzgtOHdvZjJhNEVTeVJRRlNTZTN6TnNuRWI3RGZYcUtoMkluY3RiM0NMZi1XVWYwdUtwTzJWeS1BQ3BOV3NybkRJU05JYTRDcUE0Sm1OQUY3SERBNGRhSHhiMlVydTB5S3czb2NnT3pZNWlNNWpLaktrRGpSSElwX0l3OFhXVnhmNk1PRFJGSThyOGtwNGVWLV9wTjBNcVVKeTRHZm1tWVB6MWJ2MTE4ZlpHU1ZQMEVxTTdvemRJVGFGN0ZjWVJ1cm95Sk9fUnh6U2lHZmVtOGVMWm5KVXZ1eUE5eVM0VEpMaXRxd1FkeU5xOTN2TUFmVXV6NmhpUUdzYnFOLXcyakEzblJpZzAifQ.Nrrqc6eaRWBCb1F-3nTvgsItfe1y1kLaCLqS3d8cUhvd4lCJktQQqf20xGm7xa0dOhsr6xwDjP5oV_hjbg_REA","id":"rs_9a940c882e2c57e79725ea5f44b3910d","summary":[],"type":"reasoning"},{"content":[{"annotations":[],"logprobs":[],"text":"OK","type":"output_text"}],"id":"msg_1864f65d825d5f6eb84f56698f53d5a2","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"summary":null,"effort":"max","context":"all_turns"},"safety_identifier":null,"service_tier":"default","status":"completed","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":{"input_tokens":11,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":19,"output_tokens_details":{"reasoning_tokens":13},"total_tokens":30},"user":null,"moderation":null}'
+  recorded_at: Mon, 14 Dec 2026 18:49:52 GMT
+recorded_with: VCR 6.4.1

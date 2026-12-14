@@ -473,6 +473,9 @@
   "gpt-6.2-sol": {
     "bedrock": "openai.gpt-6.2-sol"
   },
+  "gpt-6.3-astra": {
+    "bedrock": "openai.gpt-6.3-astra"
+  },
   "gpt-audio": {
     "openai": "gpt-audio",
     "openrouter": "openai/gpt-audio"
