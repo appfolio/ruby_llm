@@ -89,8 +89,9 @@ RSpec.describe RubyLLM::Protocols::Responses do
         end
       end
 
-      # The tool-loop replies of 6.1 Sol, 6.2 Sol, 6.2 Astra and 6.3 Astra carried no reasoning
-      # item when recorded, so this example runs only where a passing cassette exists.
+      # The tool-loop replies of 6.1 Sol, 6.2 Sol and 6.2 Astra carried no reasoning item when
+      # recorded, and neither did 6.3 Astra's in a live check on 2026-12-14, so this example runs
+      # only where a passing cassette exists.
       if traits[:tool_loop]
         it 'replays every reasoning item through a multi-round tool loop' do
           chat, response = run_tool_loop(model)
