@@ -78,7 +78,8 @@ RSpec.describe 'Bedrock registry prices' do # rubocop:disable RSpec/DescribeClas
     'openai.gpt-6.1-sol' => [1_050_000, 128_000],
     'openai.gpt-6.1-terra' => [1_050_000, 128_000],
     'openai.gpt-6.2-sol' => [1_050_000, 128_000],
-    'openai.gpt-6.2-astra' => [1_050_000, 128_000]
+    'openai.gpt-6.2-astra' => [1_050_000, 128_000],
+    'openai.gpt-6.3-astra' => [1_050_000, 128_000]
   }.each do |id, (context_window, max_output_tokens)|
     it "finds #{id} on bedrock with its limits" do
       model = bedrock_model(id)
@@ -104,7 +105,8 @@ RSpec.describe 'Bedrock registry prices' do # rubocop:disable RSpec/DescribeClas
 
   {
     'Sol' => [%w[openai.gpt-6.2-sol us.openai.gpt-6.2-sol], [2.2, 11, 0.11, 2.75], [4.4, 16.5, 0.22, 5.5]],
-    'Astra' => [%w[openai.gpt-6.2-astra us.openai.gpt-6.2-astra], [8.8, 44, 0.44, 11], [17.6, 66, 0.88, 22]]
+    'Astra 6.2' => [%w[openai.gpt-6.2-astra us.openai.gpt-6.2-astra], [8.8, 44, 0.44, 11], [17.6, 66, 0.88, 22]],
+    'Astra 6.3' => [%w[openai.gpt-6.3-astra us.openai.gpt-6.3-astra], [8.8, 44, 0.44, 11], [17.6, 66, 0.88, 22]]
   }.each do |name, (ids, standard, long_context)|
     ids.each do |id|
       it "prices #{id} at the US #{name} rates with a 272,000 tier" do
