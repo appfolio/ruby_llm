@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe RubyLLM::Chat do
   include_context 'with configured RubyLLM'
+
   include StreamingErrorHelpers
 
   def token_count_chat(model:, provider:)
