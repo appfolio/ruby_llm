@@ -9,7 +9,8 @@ RSpec.describe RubyLLM::Models do
   # Luna accepts 921,793 input tokens and rejects 922,000, which is 1,050,000 minus a 128,000
   # output reservation. Both Sols also reject 922,000. 6.1 Terra, measured 2026-11-09, accepts
   # 921,007 and rejects 923,500. 6.2 Sol and 6.2 Astra, measured 2026-11-18, accept 904,217
-  # and reject about 935,000.
+  # and reject about 935,000. 6.3 Astra, measured 2026-12-14, accepts 921,012 and rejects about
+  # 934,500.
   {
     'openai.gpt-6-luna' => {
       efforts: %w[none low medium high xhigh max],
@@ -32,6 +33,10 @@ RSpec.describe RubyLLM::Models do
       cost: { input: 2.2, output: 11.0, cache_read: 0.11, cache_write: 2.75 }
     },
     'openai.gpt-6.2-astra' => {
+      efforts: %w[low medium high xhigh max],
+      cost: { input: 8.8, output: 44.0, cache_read: 0.44, cache_write: 11.0 }
+    },
+    'openai.gpt-6.3-astra' => {
       efforts: %w[low medium high xhigh max],
       cost: { input: 8.8, output: 44.0, cache_read: 0.44, cache_write: 11.0 }
     }
@@ -57,6 +62,7 @@ RSpec.describe RubyLLM::Models do
     expect(RubyLLM.models.find('gpt-6.1-terra').id).to eq('openai.gpt-6.1-terra')
     expect(RubyLLM.models.find('gpt-6.2-sol').id).to eq('openai.gpt-6.2-sol')
     expect(RubyLLM.models.find('gpt-6.2-astra').id).to eq('openai.gpt-6.2-astra')
+    expect(RubyLLM.models.find('gpt-6.3-astra').id).to eq('openai.gpt-6.3-astra')
   end
 
   # Both 6.2 models reject input_file PDFs on mantle ("does not support PDF input").
@@ -64,5 +70,10 @@ RSpec.describe RubyLLM::Models do
     it "lists text and image input for #{id}, and not pdf" do
       expect(RubyLLM.models.find(id, :bedrock).modalities.input).to eq(%w[text image])
     end
+  end
+
+  # 6.3 Astra read an input_file PDF on mantle on 2026-12-14.
+  it 'lists text, image and pdf input for openai.gpt-6.3-astra' do
+    expect(RubyLLM.models.find('openai.gpt-6.3-astra', :bedrock).modalities.input).to eq(%w[text image pdf])
   end
 end

@@ -467,6 +467,9 @@
   "gpt-6.1-terra": {
     "bedrock": "openai.gpt-6.1-terra"
   },
+  "gpt-6.3-astra": {
+    "bedrock": "openai.gpt-6.3-astra"
+  },
   "gpt-6.2-astra": {
     "bedrock": "openai.gpt-6.2-astra"
   },
