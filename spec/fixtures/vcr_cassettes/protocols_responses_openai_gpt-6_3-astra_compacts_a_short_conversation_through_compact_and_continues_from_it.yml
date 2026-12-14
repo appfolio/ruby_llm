@@ -1,0 +1,159 @@
+---
+http_interactions:
+- request:
+    method: post
+    uri: https://bedrock-mantle.us-east-1.api.aws/openai/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"model":"openai.gpt-6.3-astra","input":[{"role":"user","content":"My
+        favourite colour is teal. Reply with exactly: NOTED"}],"stream":false,"store":false,"include":["reasoning.encrypted_content"]}'
+    headers:
+      X-Amz-Date:
+      - 20261214T185016Z
+      X-Amz-Content-Sha256:
+      - e9638102e1511b82b3ac805e83d23b3cb3333e9952040e29e94b19eebddf2511
+      X-Amz-Security-Token:
+      - "<AWS_SESSION_TOKEN>"
+      Authorization:
+      - AWS4-HMAC-SHA256 Credential=<AWS_ACCESS_KEY_ID>/<DATE>/<AWS_REGION>/bedrock/aws4_request,
+        SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<AWS_SIGV4_SIGNATURE>
+      Content-Type:
+      - application/json
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 14 Dec 2026 18:50:17 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1265'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - "<X_REQUEST_ID>"
+      X-Request-Id:
+      - "<X_REQUEST_ID>"
+      Vary:
+      - origin, access-control-request-method, access-control-request-headers
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Expose-Headers:
+      - x-amzn-requestid,x-request-id,date,x-amzn-usage-reservation-quota,x-amzn-usage-reservation-remaining-quota,x-amzn-usage-reservation-spillover,x-amzn-gateway-arn,x-amzn-gateway-limit-name,x-amzn-gateway-limit-unit,x-amzn-gateway-limit,x-amzn-gateway-limit-remaining,x-amzn-gateway-limit-used-percent,x-amzn-gateway-limit-refill,x-amzn-gateway-limit-reset-at,retry-after,x-codex-primary-used-percent,x-codex-primary-window-minutes,x-codex-primary-reset-at,anthropic-ratelimit-unified-status,anthropic-ratelimit-unified-reset,anthropic-ratelimit-unified-representative-claim,anthropic-ratelimit-unified-overage-status,anthropic-ratelimit-unified-overage-reset,anthropic-ratelimit-unified-overage-utilization,anthropic-ratelimit-unified-overage-surpassed-threshold,x-amzn-gateway-retries,x-amzn-gateway-retries-effective,x-amzn-gateway-retry-reason,retry-after-ms,x-should-retry,x-amzn-gateway-circuit,x-amzn-gateway-provider,x-amzn-gateway-refusal
+    body:
+      encoding: UTF-8
+      string: '{"background":false,"billing":{"payer":"developer"},"completed_at":1797274217,"created_at":1797274216,"error":null,"frequency_penalty":0.0,"id":"resp_kkrivxtuc3paaugv3bridw2potktqmuqr5nmfnos72xf4jzcvdka","incomplete_details":null,"input_transformations":[],"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"metadata":{},"model":"openai.gpt-6.3-astra","object":"response","output":[{"content":[{"annotations":[],"logprobs":[],"text":"NOTED","type":"output_text"}],"id":"msg_b4100dc28d645d909dbad58b470c9dfe","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"summary":null,"effort":"medium","context":"all_turns"},"safety_identifier":null,"service_tier":"default","status":"completed","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":{"input_tokens":18,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":5,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":23},"user":null,"moderation":null}'
+  recorded_at: Mon, 14 Dec 2026 18:50:17 GMT
+- request:
+    method: post
+    uri: https://bedrock-mantle.us-east-1.api.aws/openai/v1/responses/compact
+    body:
+      encoding: UTF-8
+      string: '{"model":"openai.gpt-6.3-astra","input":[{"role":"user","content":"My
+        favourite colour is teal. Reply with exactly: NOTED"},{"role":"assistant","content":[{"type":"output_text","text":"NOTED"}]}]}'
+    headers:
+      X-Amz-Date:
+      - 20261214T185017Z
+      X-Amz-Content-Sha256:
+      - fafb9b3f864ee107d173c15f2a799ffe379a905de94947ef5025523e719d636d
+      X-Amz-Security-Token:
+      - "<AWS_SESSION_TOKEN>"
+      Authorization:
+      - AWS4-HMAC-SHA256 Credential=<AWS_ACCESS_KEY_ID>/<DATE>/<AWS_REGION>/bedrock/aws4_request,
+        SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<AWS_SIGV4_SIGNATURE>
+      Content-Type:
+      - application/json
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 14 Dec 2026 18:50:20 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '5939'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - "<X_REQUEST_ID>"
+      X-Request-Id:
+      - "<X_REQUEST_ID>"
+      Vary:
+      - origin, access-control-request-method, access-control-request-headers
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Expose-Headers:
+      - x-amzn-requestid,x-request-id,date,x-amzn-usage-reservation-quota,x-amzn-usage-reservation-remaining-quota,x-amzn-usage-reservation-spillover,x-amzn-gateway-arn,x-amzn-gateway-limit-name,x-amzn-gateway-limit-unit,x-amzn-gateway-limit,x-amzn-gateway-limit-remaining,x-amzn-gateway-limit-used-percent,x-amzn-gateway-limit-refill,x-amzn-gateway-limit-reset-at,retry-after,x-codex-primary-used-percent,x-codex-primary-window-minutes,x-codex-primary-reset-at,anthropic-ratelimit-unified-status,anthropic-ratelimit-unified-reset,anthropic-ratelimit-unified-representative-claim,anthropic-ratelimit-unified-overage-status,anthropic-ratelimit-unified-overage-reset,anthropic-ratelimit-unified-overage-utilization,anthropic-ratelimit-unified-overage-surpassed-threshold,x-amzn-gateway-retries,x-amzn-gateway-retries-effective,x-amzn-gateway-retry-reason,retry-after-ms,x-should-retry,x-amzn-gateway-circuit,x-amzn-gateway-provider,x-amzn-gateway-refusal
+    body:
+      encoding: UTF-8
+      string: '{"created_at":1797274217,"id":"resp_ehjmqc2bmejiox3kxwd32ctpbk34zwxpsp2zmg3tgtvmeqjzn5yq","object":"response.compaction","output":[{"encrypted_content":"smry_eyJhbGciOiJFUzI1NiIsInR5cCI6ImFyY2grandzIiwicHJvZmlsZSI6ImFyY2gtMSIsImlzcyI6ImF3cyIsImtpZCI6IjNWTW1kXzNRcFoxWWppYWg2bUNaRzFUY1N5Sm00MHhsU1M0QUpUeThoVDgiLCJjZXJ0aWZpY2F0ZSI6ImV5SmhiR2NpT2lKRlV6STFOaUlzSW5SNWNDSTZJbUZ5WTJndGMybG5ibVZ5SzJwM2N5SXNJbkJ5YjJacGJHVWlPaUpoY21Ob0xURWlMQ0pwYzNNaU9pSmhkM01pTENKcmFXUWlPaUppWTNWeFQxSjBWVGxOZURKeFoySmhVRWxpVURaTVIwVnZlbVY0UW13MFpIcFdXa0ZGWjFZMWJtcFJJbjAuZXlKcWQyc2lPbnNpYTNSNUlqb2lSVU1pTENKamNuWWlPaUpRTFRJMU5pSXNJbmdpT2lKNGJsUllRa2hsYmpKa1EweFRlVWRNWW5GMGNuWTNNbEo1VHpOemFYaGZlRnBQYkVGRlJUWTBSa0ZGSWl3aWVTSTZJbmxOTUhaWFVUUTRlWGhUUkVFMmNqbE9NVVJHUjJGMWVVUXhiWG8yU1VsRVQwcFFiMEZPWmpZMWJGa2lMQ0oxYzJVaU9pSnphV2NpTENKaGJHY2lPaUpGVXpJMU5pSXNJbXRwWkNJNklqTldUVzFrWHpOUmNGb3hXV3BwWVdnMmJVTmFSekZVWTFONVNtMDBNSGhzVTFNMFFVcFVlVGhvVkRnaWZTd2ljSEp2ZG1sa1pYSnpJanBiSW05aGFTSmRMQ0ozY21sMFpWOW1jbTl0SWpveE56azNNVGt4TkRNNUxDSjNjbWwwWlY5MWJuUnBiQ0k2TVRjNU56STNOemd6T1N3aWNtVmhaRjkxYm5ScGJDSTZNVGc1TWpFMk1EQXdNSDAudTVlbGl2aUZsc3dLaDdQV0tFQTlOMmRGMXI3SFViQjB4UGdDLU5acEx5elRlOFZvNTV4YXlqZXhGNjBaZHZNRm5UTnZiUVliX3hKalJ2R1dTRVA4cWciLCJpc3NfbWV0YSI6eyJyb3V0aW5nIjoiSUFENjU1MzUifX0.eyJwcm90ZWN0ZWQiOiJleUppY21GdVkyaGZhV1FpT2lKc05HbzBOSHBoVTBSd1oyWjRaMEY1TFRGMmJWaEJJaXdpYzJGc2RDSTZJblF3UW1ORVVqTjFSbWx2UkdWUVMwZG5la2gwVVdoU1IzUXhZekY1Y0ZOU1drOUhibmhxWW5kWWQwa2lMQ0pqYjI1MFpXNTBYMjV2Ym1ObElqb2lWR1I0WVVsTU9GTmlPVFpQU1dkVmJ5SXNJbkpsWTJsd2FXVnVkSE1pT2x0N0luQnNZWFJtYjNKdElqb2lZWGR6SWl3aWEybGtJam9pUnpaRlNHMWtaWEZGVkRGSFZ6TlBia2hIWDNZNVVrOVBORUpwWm5OamEzUklaRWRqYVU5WE1ubGFOQ0lzSW1WdVkzSjVjSFJsWkY5aWNtRnVZMmdpT2lKNVpTMUpTbFF4YTFWMVQycE9VRFl5Y2tSRFVsSklkWEJLZGtaV1RsUnBVMWR5T0d4RE5uZHphMHg1ZVVZMFVEVlNURkpyU1RObFFYZDJNRlF5WWxsa1FtaFliV2t4YTBocloyUnZXVGRsTXpFdFRYQkZNVmR2UTFSMlVFWnJaR1JUT0ZsT1MzSmhaVFpDWkc4MFNIWlVWR0puUzFsTmVEVTNkRXBWVG1FMVVXOUNjbVl5TFc1VFN6WmhNVFZ5YVc5V1JUbE5kVWx4YVcxU1ZVSXlSbWh2T1RaSGRWWTBPVWw1UzNwSVdVOXdiWG81TjBSR1pFOXZSVFF4WHkxWldXOUNibk55ZW1odFRsSnFhak15YUV0dVFWbDRWWFJWTW01ZlFVeGxhRmczUlZGUFFuRXhSMk56VUhaaFpFVndkbFJNUlZoa1JHSkZlVTFxYmxKclRESllRbTlUTTAxM01HWnlMVWR3UW05MlZVRTRVMDU1ZVZsNVh6Wk9YM0JxWjFWMVEzUmFURGhPTVhOd2VGTkZOazVUTVZWdGRGUkVObG8xTTNKR1IzWnJOR1pqZEZwSmJYTndOREp6VlhwRmJXTkZaa2xtTkRkQlVFTk9lak4wTVRKUFdsSnVTbWxaUmpOSlMwWlZOR001TlZsd2JWZExWR05PTlhwWVpHWlFRMGQ2VGpKQmJDMXdXRU42V1V0Q2QyVTFhbGt5WWtFM1Iyd3pkSGRmWjNSRlkwbGljME5RTVdKdWIzZ3lNRWxxTUcxbk9YQk1TVkZYZUhZMldVSmtiVloxWlhveFIwUjVZVVZRWldac05HTkZiblpvUzI5R1VWUk5hWFJMTFZKTU4wNTJkM010TlVVdFQybEVaalJ2UjBaUFUxUndhSGRXY2prNFRqSTNRV1JoUnlKOVhYMCIsImNpcGhlcnRleHQiOiJIc2RrbDRJV2dzR3pyUXJnaFhsMlNmMmd2cDJ3V3gtYXJfcjVDRXNUNDFTZzVRc3ZBLUdHUjNSNUhCbmJEMjFyeEhEWS1Nc2JKdmhVTnR3Zkc3bEhSUE5CUEtDN3NFLVFYX3REaVRtS1puZEc0Z1I4S0ZUSU9vQUh3enh3OWpJbVRkSkh3SzB5RnlEMVBUMFNOZS1aWVhXY2pyZUFybllxSzlVd0F5Y29GT05ic0NKM1FFZkRBeXE3UE1kRHp4TVNVUHhKcjMwVWtvRlZGNXdQVHozRGNXLUxTMjNwc3BLampOOVp2bGxRaTBKN2hWTkZYb1JnbXhORzZGbmFNaDMtekdSUkxJWnJCX3ZwdTRIOWdrS1h3Yjk1R0VBWTBSdWg3ZXc1OTQ4aFpYV3RWNlJuNHdUeFViOHpYLTdxNERCeFFhQkpnOHhFOXZESkJuYjdsLU90NnB5S1Y4dzF6ek5ZMmRyYjBOR1prR1NSbFhPOFF1akFnTzNlODgzQXNnR01ldVoyUGZsM2FLTmE2SXotcjJXdS1zVEZrM1hCdFRzajJPWnBpVFFVaGh6NjBMSUdoeTRZbHpPSks1R2Y1VlRTYzVRYkhLTzU0RU9kZ0xGV21PVGFYQVc4UUdPVlRucmxUemQtMmw2WHJoMnRMT3llcHdZTFlPSy1nVnNDbC05Ym9WRUpuY0Fpa3BEOVg5UTA2a1c4UWZkR0g2QlFodzJRbnJfU09nTlk4MUE1bXpDYjgwbDBFdEV4N0hJNmYwaXdLaHlpTXE0dERmZUJ5MnhzQTlTaFNCbU9iRTZqdEJNMlNaVlFIakktMi1HZEpYS0d4b2JPT044RElOOF85YjZLalgtRTJtNlZoMHFndXlFVmwtMzI5U3hlUnZzUENtblUxSFJXeC1GVzVZbkhrSldOWmR0dXV3dHB5d2t5aEVpekhFMWNHZm0wbnpzQ2VWdHNjUHpwZkF0RS1wY0E1aU1vaEdscVJmVE9DQnozNVhUZkxSbEZvZjY1dDhucU5wN0k4UURUVjRqZFN4YW50V083MDdzNXJseWdaSEFPdF8wUk1zUkdoOFVJY2V1N1cyYk5udE1WY3pma2NVcUUxc3FOWF9DWUJYMFVBb2w3WjZwU1ZwNlE3U04xUDlrR3NybUd5OFp2UXUzLWp0ckZwRUlqbGp2WVBFTkg0QzN3OWF6dGJRajdQam5WM3dDWi1YZ1dybWtPNDJrNG5COVVid1RQdnhSX1BaZTJ1R2VHcl9NLXQ3ekxFOUJJeVozSDQxTGc4Sk4tc0dyZzdJVl9SUVRXNklOeVBsalFxWmFJdVFwMURNNjFzQ05YOE9rU2FUNFpaVkF3eDR6aklZUWY2NVk1UXhSUEljbjJXaHd5a1oyMEhSeElpQnktaEVzRXdvWHBLa2VSbkVJNnA0eGNJYzBGY1I3ZjdWYWUwb1hneHZQU0R5cFpkakl5VHVFcTZvNlg1Vjd0XzFSYjRoVmREX1VQLXVTWkc1UnBQVkJCV3RKOXlpWlg1ZzBrc1BWZnVwTnk1cjhsbDlIVE5VUkhiMmZlYU1zLU5FMVIyTkJrZ3duTEZkZldsaklsUlRocTNSb1RqOGxLZVdRTFhvSlpNVUM3SnlsakVORjExSjZ3eTNpSjR3TldVY1d0UU90cVFwSzg4Vmxib19QODZXZWJFLXB5NW42QnYzT3cyM2FmWVV3WHpsYUxwbEV1OEpCMXBGaEl2aFNRSVhxTnEtaHBWN0w5VnB2T25KYWw4UnZ1aUFGcEFodVo5OTYxYnRzUm0zNVUzWFRLbmZrZTc4ZFNyVWxpR1NMNVZSV29IVllqQTdKbFczY0o3dVRWVlFNWFBIc1N2cW56QlBYUl9YZVF6aG9Dd29xemlWYXhVdjVvUGNHcl92cDUtTTBtZVVJVi1lTEhDSmZndGNUdkNQVEhqRkZxNjg1VjREOFZ5cVNuZGRqcjAzaFdUbWdrQzVoa21zWDVKakFxSU1Ya2s3NzlwSkVKY2llekpCOGpWOU4xQ0dOdWVaSUNlbUJXTnBqY2xnSTdaZUNqQngwOUZnLTN2dkJHaTlwNWgycXRZUnVGZm9hd3RxQWdGSXpvbnc5WHV3WlI3TFNTWmNXc1hXQ3lCYUVuU0VZVHdJTWFyT3d6RUU3R1g5RXgyMTFzOUR5XzNDcnppTnlhWUhZRzhJVEpYYXA4amFwNFh3NzZScUtFS1ZMMEZ6Yy0zQmJ0ck1ZbF9DX3ZOV09YSFBsVHBLUElQcmRZTXJ4Z1V2WjJFQnNXeTBEUGctN1pnVi1tcDlQVmJOUXhkNnpYVms1d2E4Y1djZ0RNbjJSQTN2aFFrcXJ6cmZ1LVV6MFY5SHpzTXEtNHB4UXJwLThnckFxS2JWdy1VdDRmOGxvajMzT3BhS2pDMi05YWxHYTdwdEE5LWFkSVF1emR1SUNLN19QM0RJSmxPXzFrSkh1ZXY4QVV6UFBncWhtOEdmbFI3T2k0ZUhpbWRqQ05Td29oUm00OGRiX0pqRWN1VXg2UDYtRERRbkt2OVZqZWhIOTFBMzRlUTN4MlZDMGJYY3JXYkpXOUdLbzY5ODlxRV90V25qOV91WlExNkVPNE45dURJcWpKeloxVDZyVlREQlYxekhZVjZhU2hwU0NHQnFSb08zZHEzZUliSXdnQjFSYk5Gb05uVkVPTkloZVdfWGNRQUdwdEZRYkhaU2dKSHZkZzFncFRTVmRHYnRYMDNDM2xXX0ZVOVNEZXB6Tjg3NnE2cl9vM3ZxRS1mUThfLTY5Qk4xVkJoQThCM0QwZE1fbExrMVB0aWU1VE9vS2o2OTRjUzhDWm9uUmlqalhiZlc5dDV0VWtIOW9Gc0lNUnpEV0FRb0xyQzNtZ2pfWl9SYnZYM19rRXJGTEJTTFk3cjNtWTdwc1ZTNjNVUnBXNF9SRDAifQ.I9kDnf3_sMWSHZs9PGmAm7xvEgOI5AmYT-jUF89lzj9RchZOQzwZ41DQnrLYTRYXxi0T-OBK-2GJaAywOcv0FQ","id":"cmp_resp_ehjmqc2bmejiox3kxwd32ctpbk34zwxpsp2zmg3tgtvmeqjzn5yq","type":"compaction"}],"usage":{"input_tokens":44,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":29,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":73},"safety_identifier":null}'
+  recorded_at: Mon, 14 Dec 2026 18:50:20 GMT
+- request:
+    method: post
+    uri: https://bedrock-mantle.us-east-1.api.aws/openai/v1/responses
+    body:
+      encoding: UTF-8
+      string: '{"model":"openai.gpt-6.3-astra","input":[{"encrypted_content":"smry_eyJhbGciOiJFUzI1NiIsInR5cCI6ImFyY2grandzIiwicHJvZmlsZSI6ImFyY2gtMSIsImlzcyI6ImF3cyIsImtpZCI6IjNWTW1kXzNRcFoxWWppYWg2bUNaRzFUY1N5Sm00MHhsU1M0QUpUeThoVDgiLCJjZXJ0aWZpY2F0ZSI6ImV5SmhiR2NpT2lKRlV6STFOaUlzSW5SNWNDSTZJbUZ5WTJndGMybG5ibVZ5SzJwM2N5SXNJbkJ5YjJacGJHVWlPaUpoY21Ob0xURWlMQ0pwYzNNaU9pSmhkM01pTENKcmFXUWlPaUppWTNWeFQxSjBWVGxOZURKeFoySmhVRWxpVURaTVIwVnZlbVY0UW13MFpIcFdXa0ZGWjFZMWJtcFJJbjAuZXlKcWQyc2lPbnNpYTNSNUlqb2lSVU1pTENKamNuWWlPaUpRTFRJMU5pSXNJbmdpT2lKNGJsUllRa2hsYmpKa1EweFRlVWRNWW5GMGNuWTNNbEo1VHpOemFYaGZlRnBQYkVGRlJUWTBSa0ZGSWl3aWVTSTZJbmxOTUhaWFVUUTRlWGhUUkVFMmNqbE9NVVJHUjJGMWVVUXhiWG8yU1VsRVQwcFFiMEZPWmpZMWJGa2lMQ0oxYzJVaU9pSnphV2NpTENKaGJHY2lPaUpGVXpJMU5pSXNJbXRwWkNJNklqTldUVzFrWHpOUmNGb3hXV3BwWVdnMmJVTmFSekZVWTFONVNtMDBNSGhzVTFNMFFVcFVlVGhvVkRnaWZTd2ljSEp2ZG1sa1pYSnpJanBiSW05aGFTSmRMQ0ozY21sMFpWOW1jbTl0SWpveE56azNNVGt4TkRNNUxDSjNjbWwwWlY5MWJuUnBiQ0k2TVRjNU56STNOemd6T1N3aWNtVmhaRjkxYm5ScGJDSTZNVGc1TWpFMk1EQXdNSDAudTVlbGl2aUZsc3dLaDdQV0tFQTlOMmRGMXI3SFViQjB4UGdDLU5acEx5elRlOFZvNTV4YXlqZXhGNjBaZHZNRm5UTnZiUVliX3hKalJ2R1dTRVA4cWciLCJpc3NfbWV0YSI6eyJyb3V0aW5nIjoiSUFENjU1MzUifX0.eyJwcm90ZWN0ZWQiOiJleUppY21GdVkyaGZhV1FpT2lKc05HbzBOSHBoVTBSd1oyWjRaMEY1TFRGMmJWaEJJaXdpYzJGc2RDSTZJblF3UW1ORVVqTjFSbWx2UkdWUVMwZG5la2gwVVdoU1IzUXhZekY1Y0ZOU1drOUhibmhxWW5kWWQwa2lMQ0pqYjI1MFpXNTBYMjV2Ym1ObElqb2lWR1I0WVVsTU9GTmlPVFpQU1dkVmJ5SXNJbkpsWTJsd2FXVnVkSE1pT2x0N0luQnNZWFJtYjNKdElqb2lZWGR6SWl3aWEybGtJam9pUnpaRlNHMWtaWEZGVkRGSFZ6TlBia2hIWDNZNVVrOVBORUpwWm5OamEzUklaRWRqYVU5WE1ubGFOQ0lzSW1WdVkzSjVjSFJsWkY5aWNtRnVZMmdpT2lKNVpTMUpTbFF4YTFWMVQycE9VRFl5Y2tSRFVsSklkWEJLZGtaV1RsUnBVMWR5T0d4RE5uZHphMHg1ZVVZMFVEVlNURkpyU1RObFFYZDJNRlF5WWxsa1FtaFliV2t4YTBocloyUnZXVGRsTXpFdFRYQkZNVmR2UTFSMlVFWnJaR1JUT0ZsT1MzSmhaVFpDWkc4MFNIWlVWR0puUzFsTmVEVTNkRXBWVG1FMVVXOUNjbVl5TFc1VFN6WmhNVFZ5YVc5V1JUbE5kVWx4YVcxU1ZVSXlSbWh2T1RaSGRWWTBPVWw1UzNwSVdVOXdiWG81TjBSR1pFOXZSVFF4WHkxWldXOUNibk55ZW1odFRsSnFhak15YUV0dVFWbDRWWFJWTW01ZlFVeGxhRmczUlZGUFFuRXhSMk56VUhaaFpFVndkbFJNUlZoa1JHSkZlVTFxYmxKclRESllRbTlUTTAxM01HWnlMVWR3UW05MlZVRTRVMDU1ZVZsNVh6Wk9YM0JxWjFWMVEzUmFURGhPTVhOd2VGTkZOazVUTVZWdGRGUkVObG8xTTNKR1IzWnJOR1pqZEZwSmJYTndOREp6VlhwRmJXTkZaa2xtTkRkQlVFTk9lak4wTVRKUFdsSnVTbWxaUmpOSlMwWlZOR001TlZsd2JWZExWR05PTlhwWVpHWlFRMGQ2VGpKQmJDMXdXRU42V1V0Q2QyVTFhbGt5WWtFM1Iyd3pkSGRmWjNSRlkwbGljME5RTVdKdWIzZ3lNRWxxTUcxbk9YQk1TVkZYZUhZMldVSmtiVloxWlhveFIwUjVZVVZRWldac05HTkZiblpvUzI5R1VWUk5hWFJMTFZKTU4wNTJkM010TlVVdFQybEVaalJ2UjBaUFUxUndhSGRXY2prNFRqSTNRV1JoUnlKOVhYMCIsImNpcGhlcnRleHQiOiJIc2RrbDRJV2dzR3pyUXJnaFhsMlNmMmd2cDJ3V3gtYXJfcjVDRXNUNDFTZzVRc3ZBLUdHUjNSNUhCbmJEMjFyeEhEWS1Nc2JKdmhVTnR3Zkc3bEhSUE5CUEtDN3NFLVFYX3REaVRtS1puZEc0Z1I4S0ZUSU9vQUh3enh3OWpJbVRkSkh3SzB5RnlEMVBUMFNOZS1aWVhXY2pyZUFybllxSzlVd0F5Y29GT05ic0NKM1FFZkRBeXE3UE1kRHp4TVNVUHhKcjMwVWtvRlZGNXdQVHozRGNXLUxTMjNwc3BLampOOVp2bGxRaTBKN2hWTkZYb1JnbXhORzZGbmFNaDMtekdSUkxJWnJCX3ZwdTRIOWdrS1h3Yjk1R0VBWTBSdWg3ZXc1OTQ4aFpYV3RWNlJuNHdUeFViOHpYLTdxNERCeFFhQkpnOHhFOXZESkJuYjdsLU90NnB5S1Y4dzF6ek5ZMmRyYjBOR1prR1NSbFhPOFF1akFnTzNlODgzQXNnR01ldVoyUGZsM2FLTmE2SXotcjJXdS1zVEZrM1hCdFRzajJPWnBpVFFVaGh6NjBMSUdoeTRZbHpPSks1R2Y1VlRTYzVRYkhLTzU0RU9kZ0xGV21PVGFYQVc4UUdPVlRucmxUemQtMmw2WHJoMnRMT3llcHdZTFlPSy1nVnNDbC05Ym9WRUpuY0Fpa3BEOVg5UTA2a1c4UWZkR0g2QlFodzJRbnJfU09nTlk4MUE1bXpDYjgwbDBFdEV4N0hJNmYwaXdLaHlpTXE0dERmZUJ5MnhzQTlTaFNCbU9iRTZqdEJNMlNaVlFIakktMi1HZEpYS0d4b2JPT044RElOOF85YjZLalgtRTJtNlZoMHFndXlFVmwtMzI5U3hlUnZzUENtblUxSFJXeC1GVzVZbkhrSldOWmR0dXV3dHB5d2t5aEVpekhFMWNHZm0wbnpzQ2VWdHNjUHpwZkF0RS1wY0E1aU1vaEdscVJmVE9DQnozNVhUZkxSbEZvZjY1dDhucU5wN0k4UURUVjRqZFN4YW50V083MDdzNXJseWdaSEFPdF8wUk1zUkdoOFVJY2V1N1cyYk5udE1WY3pma2NVcUUxc3FOWF9DWUJYMFVBb2w3WjZwU1ZwNlE3U04xUDlrR3NybUd5OFp2UXUzLWp0ckZwRUlqbGp2WVBFTkg0QzN3OWF6dGJRajdQam5WM3dDWi1YZ1dybWtPNDJrNG5COVVid1RQdnhSX1BaZTJ1R2VHcl9NLXQ3ekxFOUJJeVozSDQxTGc4Sk4tc0dyZzdJVl9SUVRXNklOeVBsalFxWmFJdVFwMURNNjFzQ05YOE9rU2FUNFpaVkF3eDR6aklZUWY2NVk1UXhSUEljbjJXaHd5a1oyMEhSeElpQnktaEVzRXdvWHBLa2VSbkVJNnA0eGNJYzBGY1I3ZjdWYWUwb1hneHZQU0R5cFpkakl5VHVFcTZvNlg1Vjd0XzFSYjRoVmREX1VQLXVTWkc1UnBQVkJCV3RKOXlpWlg1ZzBrc1BWZnVwTnk1cjhsbDlIVE5VUkhiMmZlYU1zLU5FMVIyTkJrZ3duTEZkZldsaklsUlRocTNSb1RqOGxLZVdRTFhvSlpNVUM3SnlsakVORjExSjZ3eTNpSjR3TldVY1d0UU90cVFwSzg4Vmxib19QODZXZWJFLXB5NW42QnYzT3cyM2FmWVV3WHpsYUxwbEV1OEpCMXBGaEl2aFNRSVhxTnEtaHBWN0w5VnB2T25KYWw4UnZ1aUFGcEFodVo5OTYxYnRzUm0zNVUzWFRLbmZrZTc4ZFNyVWxpR1NMNVZSV29IVllqQTdKbFczY0o3dVRWVlFNWFBIc1N2cW56QlBYUl9YZVF6aG9Dd29xemlWYXhVdjVvUGNHcl92cDUtTTBtZVVJVi1lTEhDSmZndGNUdkNQVEhqRkZxNjg1VjREOFZ5cVNuZGRqcjAzaFdUbWdrQzVoa21zWDVKakFxSU1Ya2s3NzlwSkVKY2llekpCOGpWOU4xQ0dOdWVaSUNlbUJXTnBqY2xnSTdaZUNqQngwOUZnLTN2dkJHaTlwNWgycXRZUnVGZm9hd3RxQWdGSXpvbnc5WHV3WlI3TFNTWmNXc1hXQ3lCYUVuU0VZVHdJTWFyT3d6RUU3R1g5RXgyMTFzOUR5XzNDcnppTnlhWUhZRzhJVEpYYXA4amFwNFh3NzZScUtFS1ZMMEZ6Yy0zQmJ0ck1ZbF9DX3ZOV09YSFBsVHBLUElQcmRZTXJ4Z1V2WjJFQnNXeTBEUGctN1pnVi1tcDlQVmJOUXhkNnpYVms1d2E4Y1djZ0RNbjJSQTN2aFFrcXJ6cmZ1LVV6MFY5SHpzTXEtNHB4UXJwLThnckFxS2JWdy1VdDRmOGxvajMzT3BhS2pDMi05YWxHYTdwdEE5LWFkSVF1emR1SUNLN19QM0RJSmxPXzFrSkh1ZXY4QVV6UFBncWhtOEdmbFI3T2k0ZUhpbWRqQ05Td29oUm00OGRiX0pqRWN1VXg2UDYtRERRbkt2OVZqZWhIOTFBMzRlUTN4MlZDMGJYY3JXYkpXOUdLbzY5ODlxRV90V25qOV91WlExNkVPNE45dURJcWpKeloxVDZyVlREQlYxekhZVjZhU2hwU0NHQnFSb08zZHEzZUliSXdnQjFSYk5Gb05uVkVPTkloZVdfWGNRQUdwdEZRYkhaU2dKSHZkZzFncFRTVmRHYnRYMDNDM2xXX0ZVOVNEZXB6Tjg3NnE2cl9vM3ZxRS1mUThfLTY5Qk4xVkJoQThCM0QwZE1fbExrMVB0aWU1VE9vS2o2OTRjUzhDWm9uUmlqalhiZlc5dDV0VWtIOW9Gc0lNUnpEV0FRb0xyQzNtZ2pfWl9SYnZYM19rRXJGTEJTTFk3cjNtWTdwc1ZTNjNVUnBXNF9SRDAifQ.I9kDnf3_sMWSHZs9PGmAm7xvEgOI5AmYT-jUF89lzj9RchZOQzwZ41DQnrLYTRYXxi0T-OBK-2GJaAywOcv0FQ","id":"cmp_resp_ehjmqc2bmejiox3kxwd32ctpbk34zwxpsp2zmg3tgtvmeqjzn5yq","type":"compaction"},{"role":"user","content":"What
+        is my favourite colour? Reply with one word."}],"stream":false,"store":false,"include":["reasoning.encrypted_content"]}'
+    headers:
+      X-Amz-Date:
+      - 20261214T185020Z
+      X-Amz-Content-Sha256:
+      - 28e4ae2822933d9f1350cc5aa8c7df23562296d70ee3db836141bfce40949dca
+      X-Amz-Security-Token:
+      - "<AWS_SESSION_TOKEN>"
+      Authorization:
+      - AWS4-HMAC-SHA256 Credential=<AWS_ACCESS_KEY_ID>/<DATE>/<AWS_REGION>/bedrock/aws4_request,
+        SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<AWS_SIGV4_SIGNATURE>
+      Content-Type:
+      - application/json
+      User-Agent:
+      - Faraday v2.16.0
+      Accept-Encoding:
+      - gzip;q=1.0,deflate;q=0.6,identity;q=0.3
+      Accept:
+      - "*/*"
+  response:
+    status:
+      code: 200
+      message: OK
+    headers:
+      Date:
+      - Mon, 14 Dec 2026 18:50:21 GMT
+      Content-Type:
+      - application/json
+      Content-Length:
+      - '1264'
+      Connection:
+      - keep-alive
+      X-Amzn-Requestid:
+      - "<X_REQUEST_ID>"
+      X-Request-Id:
+      - "<X_REQUEST_ID>"
+      Vary:
+      - origin, access-control-request-method, access-control-request-headers
+      Access-Control-Allow-Origin:
+      - "*"
+      Access-Control-Expose-Headers:
+      - x-amzn-requestid,x-request-id,date,x-amzn-usage-reservation-quota,x-amzn-usage-reservation-remaining-quota,x-amzn-usage-reservation-spillover,x-amzn-gateway-arn,x-amzn-gateway-limit-name,x-amzn-gateway-limit-unit,x-amzn-gateway-limit,x-amzn-gateway-limit-remaining,x-amzn-gateway-limit-used-percent,x-amzn-gateway-limit-refill,x-amzn-gateway-limit-reset-at,retry-after,x-codex-primary-used-percent,x-codex-primary-window-minutes,x-codex-primary-reset-at,anthropic-ratelimit-unified-status,anthropic-ratelimit-unified-reset,anthropic-ratelimit-unified-representative-claim,anthropic-ratelimit-unified-overage-status,anthropic-ratelimit-unified-overage-reset,anthropic-ratelimit-unified-overage-utilization,anthropic-ratelimit-unified-overage-surpassed-threshold,x-amzn-gateway-retries,x-amzn-gateway-retries-effective,x-amzn-gateway-retry-reason,retry-after-ms,x-should-retry,x-amzn-gateway-circuit,x-amzn-gateway-provider,x-amzn-gateway-refusal
+    body:
+      encoding: UTF-8
+      string: '{"background":false,"billing":{"payer":"developer"},"completed_at":1797274221,"created_at":1797274220,"error":null,"frequency_penalty":0.0,"id":"resp_caj7x5vkhahrjrrtczyym4prcnyrza24w3yvt5tznrehlyhvuaba","incomplete_details":null,"input_transformations":[],"instructions":null,"max_output_tokens":null,"max_tool_calls":null,"metadata":{},"model":"openai.gpt-6.3-astra","object":"response","output":[{"content":[{"annotations":[],"logprobs":[],"text":"Teal","type":"output_text"}],"id":"msg_162b33fed4a05cf69cf12aa58e5c59bc","phase":"final_answer","role":"assistant","status":"completed","type":"message"}],"parallel_tool_calls":true,"presence_penalty":0.0,"previous_response_id":null,"prompt_cache_key":null,"prompt_cache_retention":"in_memory","reasoning":{"summary":null,"effort":"medium","context":"all_turns"},"safety_identifier":null,"service_tier":"default","status":"completed","store":false,"temperature":1.0,"text":{"format":{"type":"text"},"verbosity":"medium"},"tool_choice":"auto","tools":[],"top_logprobs":0,"top_p":1.0,"truncation":"disabled","usage":{"input_tokens":49,"input_tokens_details":{"cache_write_tokens":0,"cached_tokens":0},"output_tokens":5,"output_tokens_details":{"reasoning_tokens":0},"total_tokens":54},"user":null,"moderation":null}'
+  recorded_at: Mon, 14 Dec 2026 18:50:21 GMT
+recorded_with: VCR 6.4.1
