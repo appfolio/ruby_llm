@@ -13382,6 +13382,102 @@
     }
   },
   {
+    "id": "global.openai.gpt-6.3-astra",
+    "name": "GPT-6.3 Astra (Global)",
+    "provider": "bedrock",
+    "family": "gpt-astra",
+    "created_at": "2026-12-10 00:00:00 UTC",
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "knowledge_cutoff": null,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "capabilities": [
+      "function_calling",
+      "structured_output",
+      "reasoning",
+      "vision"
+    ],
+    "pricing": {
+      "text_tokens": {
+        "standard": {
+          "input_per_million": 8,
+          "output_per_million": 40,
+          "cache_read_input_per_million": 0.4,
+          "cache_write_input_per_million": 10
+        },
+        "long_context": {
+          "input_per_million": 16,
+          "output_per_million": 60,
+          "cache_read_input_per_million": 0.8,
+          "cache_write_input_per_million": 20
+        },
+        "long_context_threshold": 272000
+      }
+    },
+    "metadata": {
+      "source": "manual",
+      "provider_id": "amazon-bedrock",
+      "open_weights": false,
+      "attachment": true,
+      "temperature": false,
+      "last_updated": "2026-12-14",
+      "tool_call": true,
+      "structured_output": true,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "cost": {
+        "input": 8,
+        "output": 40,
+        "cache_read": 0.4,
+        "cache_write": 10,
+        "tiers": [
+          {
+            "input": 16,
+            "output": 60,
+            "cache_read": 0.8,
+            "cache_write": 20,
+            "tier": {
+              "type": "context",
+              "size": 272000
+            }
+          }
+        ],
+        "context_over_200k": {
+          "input": 16,
+          "output": 60,
+          "cache_read": 0.8,
+          "cache_write": 20
+        }
+      },
+      "limit": {
+        "context": 1050000,
+        "input": 922000,
+        "output": 128000
+      },
+      "knowledge": null
+    }
+  },
+  {
     "id": "global.xai.grok-4.6",
     "name": "Grok 4.6 (Global)",
     "provider": "bedrock",
@@ -17816,6 +17912,103 @@
       "attachment": true,
       "temperature": false,
       "last_updated": "2026-11-18",
+      "tool_call": true,
+      "structured_output": true,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "cost": {
+        "input": 8.8,
+        "output": 44,
+        "cache_read": 0.44,
+        "cache_write": 11,
+        "tiers": [
+          {
+            "input": 17.6,
+            "output": 66,
+            "cache_read": 0.88,
+            "cache_write": 22,
+            "tier": {
+              "type": "context",
+              "size": 272000
+            }
+          }
+        ],
+        "context_over_200k": {
+          "input": 17.6,
+          "output": 66,
+          "cache_read": 0.88,
+          "cache_write": 22
+        }
+      },
+      "limit": {
+        "context": 1050000,
+        "input": 922000,
+        "output": 128000
+      },
+      "knowledge": null
+    }
+  },
+  {
+    "id": "openai.gpt-6.3-astra",
+    "name": "GPT-6.3 Astra",
+    "provider": "bedrock",
+    "family": "gpt-astra",
+    "created_at": "2026-12-10 00:00:00 UTC",
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "knowledge_cutoff": null,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "capabilities": [
+      "function_calling",
+      "structured_output",
+      "reasoning",
+      "vision"
+    ],
+    "pricing": {
+      "text_tokens": {
+        "standard": {
+          "input_per_million": 8.8,
+          "output_per_million": 44,
+          "cache_read_input_per_million": 0.44,
+          "cache_write_input_per_million": 11
+        },
+        "long_context": {
+          "input_per_million": 17.6,
+          "output_per_million": 66,
+          "cache_read_input_per_million": 0.88,
+          "cache_write_input_per_million": 22
+        },
+        "long_context_threshold": 272000
+      }
+    },
+    "metadata": {
+      "endpoint": "mantle",
+      "source": "manual",
+      "provider_id": "amazon-bedrock",
+      "open_weights": false,
+      "attachment": true,
+      "temperature": false,
+      "last_updated": "2026-12-14",
       "tool_call": true,
       "structured_output": true,
       "reasoning": true,
@@ -22662,6 +22855,108 @@
       "attachment": true,
       "temperature": false,
       "last_updated": "2026-11-18",
+      "tool_call": true,
+      "structured_output": true,
+      "reasoning": true,
+      "reasoning_options": [
+        {
+          "type": "effort",
+          "values": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ],
+      "cost": {
+        "input": 8.8,
+        "output": 44,
+        "cache_read": 0.44,
+        "cache_write": 11,
+        "tiers": [
+          {
+            "input": 17.6,
+            "output": 66,
+            "cache_read": 0.88,
+            "cache_write": 22,
+            "tier": {
+              "type": "context",
+              "size": 272000
+            }
+          }
+        ],
+        "context_over_200k": {
+          "input": 17.6,
+          "output": 66,
+          "cache_read": 0.88,
+          "cache_write": 22
+        }
+      },
+      "limit": {
+        "context": 1050000,
+        "input": 922000,
+        "output": 128000
+      },
+      "knowledge": null
+    }
+  },
+  {
+    "id": "us.openai.gpt-6.3-astra",
+    "name": "GPT-6.3 Astra (US)",
+    "provider": "bedrock",
+    "family": "gpt-astra",
+    "created_at": "2026-12-10 00:00:00 UTC",
+    "context_window": 1050000,
+    "max_output_tokens": 128000,
+    "knowledge_cutoff": null,
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "capabilities": [
+      "function_calling",
+      "structured_output",
+      "reasoning",
+      "vision",
+      "streaming"
+    ],
+    "pricing": {
+      "text_tokens": {
+        "standard": {
+          "input_per_million": 8.8,
+          "output_per_million": 44,
+          "cache_read_input_per_million": 0.44,
+          "cache_write_input_per_million": 11
+        },
+        "long_context": {
+          "input_per_million": 17.6,
+          "output_per_million": 66,
+          "cache_read_input_per_million": 0.88,
+          "cache_write_input_per_million": 22
+        },
+        "long_context_threshold": 272000
+      }
+    },
+    "metadata": {
+      "provider_name": "OpenAI",
+      "model_arn": "arn:aws:bedrock:us-east-1::foundation-model/openai.gpt-6.3-astra",
+      "inference_types": [
+        "INFERENCE_PROFILE"
+      ],
+      "source": "manual",
+      "provider_id": "amazon-bedrock",
+      "open_weights": false,
+      "attachment": true,
+      "temperature": false,
+      "last_updated": "2026-12-14",
       "tool_call": true,
       "structured_output": true,
       "reasoning": true,
