@@ -13,7 +13,8 @@ RSpec.describe RubyLLM::Protocols::Responses do
     'openai.gpt-6.1-sol' => { lowest_effort: 'low', sol: true, tool_loop: false },
     'openai.gpt-6.1-terra' => { lowest_effort: 'none', sol: false, tool_loop: true },
     'openai.gpt-6.2-sol' => { lowest_effort: 'low', sol: true, tool_loop: false },
-    'openai.gpt-6.2-astra' => { lowest_effort: 'low', sol: true, tool_loop: false }
+    'openai.gpt-6.2-astra' => { lowest_effort: 'low', sol: true, tool_loop: false },
+    'openai.gpt-6.3-astra' => { lowest_effort: 'low', sol: true, tool_loop: true }
   }
 
   let(:city_code_tool) do
@@ -185,7 +186,8 @@ RSpec.describe RubyLLM::Protocols::Responses do
   {
     'openai.gpt-6.1-sol' => /'none' is not supported/,
     'openai.gpt-6.2-sol' => /does not support reasoning effort 'none'/,
-    'openai.gpt-6.2-astra' => /Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'/
+    'openai.gpt-6.2-astra' => /Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'/,
+    'openai.gpt-6.3-astra' => /Supported values are: 'low', 'medium', 'high', 'xhigh', and 'max'/
   }.each do |model, message|
     it "rejects effort none on #{model}" do
       expect { chat_for(model).with_thinking(effort: 'none').ask('Reply with exactly: OK') }
