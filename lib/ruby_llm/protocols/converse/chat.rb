@@ -87,7 +87,7 @@ module RubyLLM
 
           Message.new(
             role: :assistant,
-            content: parse_text_content(content_blocks),
+            content: reply_content(content_blocks),
             thinking: Thinking.build(text: thinking_text, signature: thinking_signature, blocks: thinking_blocks),
             tool_calls: parse_tool_calls(content_blocks),
             input_tokens: input_tokens(usage),
@@ -99,6 +99,25 @@ module RubyLLM
             model_id: data['modelId'],
             raw: raw
           )
+        end
+
+        # A reply whose reasoning blocks all lead it keeps today's format (content is the text;
+        # thinking.blocks replays ahead of it). When a reasoning block follows text or toolUse,
+        # that re-rendering would move it, which Bedrock rejects for the latest assistant turn,
+        # so the whole list is kept as ContentBlocks and replayed as received.
+        def reply_content(content_blocks)
+          return ContentBlocks.new(content_blocks) if thinking_interleaved?(content_blocks)
+
+          parse_text_content(content_blocks)
+        end
+
+        def thinking_interleaved?(content_blocks)
+          first_other = content_blocks.index { |block| !reasoning_block?(block) }
+          !first_other.nil? && content_blocks.drop(first_other).any? { |block| reasoning_block?(block) }
+        end
+
+        def reasoning_block?(block)
+          block.is_a?(Hash) && (block.key?('reasoningContent') || block.key?(:reasoningContent))
         end
 
         def input_tokens(usage)
@@ -175,11 +194,7 @@ module RubyLLM
         end
 
         def format_message_content(msg)
-          if msg.content.is_a?(RubyLLM::Content::Raw)
-            return reject_messages_api_blocks(format_raw_content(msg.content)) if msg.role == :assistant
-
-            return sanitize_non_assistant_raw_blocks(format_raw_content(msg.content))
-          end
+          return format_raw_message_content(msg) if msg.content.is_a?(RubyLLM::Content::Raw)
 
           blocks = []
 
@@ -202,6 +217,13 @@ module RubyLLM
           end
 
           blocks
+        end
+
+        def format_raw_message_content(msg)
+          blocks = format_raw_content(msg.content)
+          return sanitize_non_assistant_raw_blocks(blocks) unless msg.role == :assistant
+
+          reject_messages_api_blocks(blocks).map { |block| converse_block(block) }
         end
 
         def format_raw_content(content)
@@ -413,29 +435,36 @@ module RubyLLM
         # Blocks captured by the InvokeAnthropic protocol are in the Anthropic Messages shape
         # (type: thinking / redacted_thinking); those are translated to reasoningContent so a
         # chat that moves from InvokeModel back to Converse can still replay its reasoning.
-        # reasoningContent blocks pass through untouched.
+        # reasoningContent blocks pass through untouched. converse_block also translates
+        # the text and tool_use blocks of an InvokeAnthropic ContentBlocks reply, so that reply
+        # replays here in its received order too.
         def format_thinking_blocks(thinking)
           return nil unless thinking
 
-          return thinking.blocks.map { |block| converse_thinking_block(block) } if thinking.blocks
+          return thinking.blocks.map { |block| converse_block(block) } if thinking.blocks
 
           block = format_single_thinking_block(thinking)
           block ? [block] : nil
         end
 
-        def converse_thinking_block(block)
+        def converse_block(block)
           return block unless block.is_a?(Hash)
 
-          case (block['type'] || block[:type]).to_s
+          case block_field(block, :type).to_s
           when 'thinking'
-            text = { text: block['thinking'] || block[:thinking] || '',
-                     signature: block['signature'] || block[:signature] }
+            text = { text: block_field(block, :thinking) || '', signature: block_field(block, :signature) }
             { reasoningContent: { reasoningText: text.compact } }
-          when 'redacted_thinking'
-            { reasoningContent: { redactedContent: block['data'] || block[:data] } }
-          else
-            block
+          when 'redacted_thinking' then { reasoningContent: { redactedContent: block_field(block, :data) } }
+          when 'text' then { text: block_field(block, :text) }
+          when 'tool_use'
+            { toolUse: { toolUseId: block_field(block, :id), name: block_field(block, :name),
+                         input: block_field(block, :input) || {} } }
+          else block
           end
+        end
+
+        def block_field(block, key)
+          block[key.to_s] || block[key]
         end
 
         # Lossy fallback for messages persisted without raw thinking blocks. `signature`

@@ -311,6 +311,54 @@ RSpec.describe RubyLLM::Protocols::InvokeAnthropic do
       expect(message.tool_calls['toolu_1'].arguments).to eq('city' => 'SF')
     end
 
+    describe 'replay order of thinking blocks' do
+      def thinking(text, signature)
+        { 'type' => 'thinking', 'thinking' => text, 'signature' => signature }
+      end
+
+      def tool_use
+        { 'type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'weather', 'input' => { 'city' => 'SF' } }
+      end
+
+      def complete_with(blocks)
+        stub_request(:post, "#{base}#{escaped_path}/invoke")
+          .to_return(json_response('content' => blocks, 'stop_reason' => 'end_turn',
+                                   'usage' => { 'input_tokens' => 1, 'output_tokens' => 1 }))
+        protocol.complete([user('q')], tools: {}, temperature: nil)
+      end
+
+      {
+        '[thinking, text, thinking]' => lambda {
+          [thinking('a', 's1'), { 'type' => 'text', 'text' => '<' }, thinking('b', 's2')]
+        },
+        '[thinking, text, thinking, tool_use]' => lambda {
+          [thinking('a', 's1'), { 'type' => 'text', 'text' => 'Looking.' }, thinking('b', 's2'), tool_use]
+        }
+      }.each do |shape, build_blocks|
+        it "keeps a #{shape} reply as ContentBlocks and replays it in the received order" do
+          blocks = instance_exec(&build_blocks)
+          message = complete_with(blocks)
+
+          expect(message.content).to be_a(described_class::ContentBlocks)
+          expect(message.content.value).to eq(blocks)
+          expect(message.thinking.blocks).to eq([thinking('a', 's1'), thinking('b', 's2')])
+          expect(render([user('q'), message])[:messages][1][:content]).to eq(blocks)
+        end
+      end
+
+      it 'renders a reply whose thinking leads exactly as before' do
+        blocks = [thinking('a', 's1'), { 'type' => 'redacted_thinking', 'data' => 'enc' },
+                  { 'type' => 'text', 'text' => 'Looking.' }, tool_use]
+        message = complete_with(blocks)
+
+        expect(message.content).to eq('Looking.')
+        expect(render([user('q'), message])[:messages][1][:content]).to eq(
+          blocks.first(2) + [{ type: 'text', text: 'Looking.' },
+                             { type: 'tool_use', id: 'toolu_1', name: 'weather', input: { 'city' => 'SF' } }]
+        )
+      end
+    end
+
     it 'exposes context_management, usage.iterations and input_transformations as provider_data' do
       context_management = { 'applied_edits' => [{ 'type' => 'clear_tool_uses_20250919', 'cleared_tool_uses' => 4,
                                                    'cleared_input_tokens' => 9000 }] }
@@ -537,6 +585,78 @@ RSpec.describe RubyLLM::Protocols::InvokeAnthropic do
       expect(message.thinking.blocks).to eq([{ 'type' => 'thinking', 'thinking' => '', 'signature' => 'sig-open' }])
     end
 
+    describe 'replay order of streamed thinking blocks' do
+      def thinking_events(index, text, signature)
+        [event('type' => 'content_block_start', 'index' => index,
+               'content_block' => { 'type' => 'thinking', 'thinking' => '' }),
+         event('type' => 'content_block_delta', 'index' => index,
+               'delta' => { 'type' => 'thinking_delta', 'thinking' => text }),
+         event('type' => 'content_block_delta', 'index' => index,
+               'delta' => { 'type' => 'signature_delta', 'signature' => signature }),
+         event('type' => 'content_block_stop', 'index' => index)]
+      end
+
+      def text_events(index, text)
+        [event('type' => 'content_block_start', 'index' => index,
+               'content_block' => { 'type' => 'text', 'text' => '' }),
+         event('type' => 'content_block_delta', 'index' => index,
+               'delta' => { 'type' => 'text_delta', 'text' => text }),
+         event('type' => 'content_block_stop', 'index' => index)]
+      end
+
+      def tool_use_events(index)
+        [event('type' => 'content_block_start', 'index' => index,
+               'content_block' => { 'type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'weather', 'input' => {} }),
+         event('type' => 'content_block_delta', 'index' => index,
+               'delta' => { 'type' => 'input_json_delta', 'partial_json' => '{"city":"SF"}' }),
+         event('type' => 'content_block_stop', 'index' => index)]
+      end
+
+      def thinking(text, signature)
+        { 'type' => 'thinking', 'thinking' => text, 'signature' => signature }
+      end
+
+      def tool_use
+        { 'type' => 'tool_use', 'id' => 'toolu_1', 'name' => 'weather', 'input' => { 'city' => 'SF' } }
+      end
+
+      def stream_blocks(*block_events)
+        stub_stream(wire(event('type' => 'message_start', 'message' => { 'usage' => { 'input_tokens' => 1 } }),
+                         *block_events, event('type' => 'message_stop')))
+        stream.first
+      end
+
+      it 'keeps a streamed [thinking, text, thinking] reply as ContentBlocks, replayed in order' do
+        message = stream_blocks(*thinking_events(0, 'a', 's1'), *text_events(1, '<'), *thinking_events(2, 'b', 's2'))
+
+        expected = [thinking('a', 's1'), { 'type' => 'text', 'text' => '<' }, thinking('b', 's2')]
+        expect(message.content).to be_a(described_class::ContentBlocks)
+        expect(message.content.value).to eq(expected)
+        expect(message.content.text).to eq('<')
+        expect(render([user('q'), message])[:messages][1][:content]).to eq(expected)
+      end
+
+      it 'keeps a streamed [thinking, text, thinking, tool_use] reply as ContentBlocks, replayed in order' do
+        message = stream_blocks(*thinking_events(0, 'a', 's1'), *text_events(1, 'Looking.'),
+                                *thinking_events(2, 'b', 's2'), *tool_use_events(3))
+
+        expected = [thinking('a', 's1'), { 'type' => 'text', 'text' => 'Looking.' }, thinking('b', 's2'), tool_use]
+        expect(message.content.value).to eq(expected)
+        expect(message.tool_calls['toolu_1'].arguments).to eq('city' => 'SF')
+        expect(render([user('q'), message])[:messages][1][:content]).to eq(expected)
+      end
+
+      it 'renders a streamed reply whose thinking leads exactly as before' do
+        message = stream_blocks(*thinking_events(0, 'a', 's1'), *text_events(1, 'Looking.'), *tool_use_events(2))
+
+        expect(message.content).to eq('Looking.')
+        expect(render([user('q'), message])[:messages][1][:content]).to eq(
+          [thinking('a', 's1'), { type: 'text', text: 'Looking.' },
+           { type: 'tool_use', id: 'toolu_1', name: 'weather', input: { 'city' => 'SF' } }]
+        )
+      end
+    end
+
     it 'raises RateLimitError for a throttlingException event' do
       stub_stream(wire(
                     event('type' => 'message_start', 'message' => { 'usage' => { 'input_tokens' => 1 } }),
@@ -679,6 +799,35 @@ RSpec.describe RubyLLM::Protocols::InvokeAnthropic do
       assistant = RubyLLM::Message.new(role: :assistant, content: RubyLLM::Content::Raw.new(blocks))
 
       expect(RubyLLM::Protocols::Converse::Chat.format_messages([assistant]).first[:content]).to eq(blocks)
+    end
+
+    it 'translates an interleaved ContentBlocks reply block-for-block, keeping its order' do
+      blocks = [{ 'type' => 'thinking', 'thinking' => 'a', 'signature' => 's1' }, { 'type' => 'text', 'text' => 'ok' },
+                { 'type' => 'redacted_thinking', 'data' => 'enc' },
+                { 'type' => 'tool_use', 'id' => 't1', 'name' => 'weather', 'input' => { 'city' => 'SF' } }]
+      assistant = RubyLLM::Message.new(role: :assistant, content: described_class::ContentBlocks.new(blocks))
+
+      expect(RubyLLM::Protocols::Converse::Chat.format_messages([user('q'), assistant]).last[:content]).to eq(
+        [{ reasoningContent: { reasoningText: { text: 'a', signature: 's1' } } }, { text: 'ok' },
+         { reasoningContent: { redactedContent: 'enc' } },
+         { toolUse: { toolUseId: 't1', name: 'weather', input: { 'city' => 'SF' } } }]
+      )
+    end
+  end
+
+  describe 'InvokeModel replay of a Converse ContentBlocks reply' do
+    it 'translates its blocks to the Messages shape, keeping their order' do
+      blocks = [{ 'reasoningContent' => { 'reasoningText' => { 'text' => 'a', 'signature' => 's1' } } },
+                { 'text' => 'ok' }, { 'reasoningContent' => { 'redactedContent' => 'enc' } },
+                { 'toolUse' => { 'toolUseId' => 't1', 'name' => 'weather', 'input' => { 'city' => 'SF' } } }]
+      assistant = RubyLLM::Message.new(role: :assistant,
+                                       content: RubyLLM::Protocols::Converse::ContentBlocks.new(blocks))
+
+      expect(render([user('q'), assistant])[:messages][1][:content]).to eq(
+        [{ type: 'thinking', thinking: 'a', signature: 's1' }, { type: 'text', text: 'ok' },
+         { type: 'redacted_thinking', data: 'enc' },
+         { type: 'tool_use', id: 't1', name: 'weather', input: { 'city' => 'SF' } }]
+      )
     end
   end
 end

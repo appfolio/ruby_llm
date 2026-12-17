@@ -137,6 +137,60 @@ RSpec.describe RubyLLM::Protocols::Converse::Chat do
 
       expect(message.thinking.blocks).to eq(response_body['output']['message']['content'].first(2))
     end
+
+    describe 'replay order of reasoning blocks' do
+      def reasoning(text, signature)
+        { 'reasoningContent' => { 'reasoningText' => { 'text' => text, 'signature' => signature } } }
+      end
+
+      def tool_use
+        { 'toolUse' => { 'toolUseId' => 't1', 'name' => 'search', 'input' => { 'q' => 'x' } } }
+      end
+
+      def parse(blocks)
+        described_class.parse_completion_body({ 'output' => { 'message' => { 'content' => blocks } }, 'usage' => {} },
+                                              raw: nil)
+      end
+
+      def replayed(message)
+        described_class.format_messages([RubyLLM::Message.new(role: :user, content: 'q'), message]).last[:content]
+      end
+
+      {
+        '[reasoning, text, reasoning]' => -> { [reasoning('a', 's1'), { 'text' => '<' }, reasoning('b', 's2')] },
+        '[reasoning, text, reasoning, toolUse]' => lambda {
+          [reasoning('a', 's1'), { 'text' => 'Looking.' }, reasoning('b', 's2'), tool_use]
+        }
+      }.each do |shape, build_blocks|
+        it "keeps a #{shape} reply as ContentBlocks and replays it in the received order" do
+          blocks = instance_exec(&build_blocks)
+          message = parse(blocks)
+
+          expect(message.content).to be_a(RubyLLM::Protocols::Converse::ContentBlocks)
+          expect(message.content.value).to eq(blocks)
+          expect(message.content.text).to eq(blocks.filter_map { |block| block['text'] }.join)
+          expect(message.thinking.blocks).to eq(blocks.select { |block| block.key?('reasoningContent') })
+          expect(replayed(message)).to eq(blocks)
+        end
+      end
+
+      it 'keeps the tool calls of a ContentBlocks reply without rendering them twice' do
+        message = parse([reasoning('a', 's1'), { 'text' => 'Looking.' }, reasoning('b', 's2'), tool_use])
+
+        expect(message.tool_calls['t1'].arguments).to eq('q' => 'x')
+        expect(replayed(message).count { |block| block.key?('toolUse') || block.key?(:toolUse) }).to eq(1)
+      end
+
+      it 'renders a reply whose reasoning leads exactly as before' do
+        message = parse([reasoning('a', 's1'), reasoning('b', 's2'), { 'text' => 'Looking.' }, tool_use])
+
+        expect(message.content).to eq('Looking.')
+        expect(replayed(message)).to eq(
+          [reasoning('a', 's1'), reasoning('b', 's2'), { text: 'Looking.' },
+           { toolUse: { toolUseId: 't1', name: 'search', input: { 'q' => 'x' } } }]
+        )
+      end
+    end
   end
 
   describe '.format_tool_result_content' do

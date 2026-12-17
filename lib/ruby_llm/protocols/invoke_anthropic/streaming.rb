@@ -148,7 +148,7 @@ module RubyLLM
 
         def apply_streamed_blocks(message, block_state)
           blocks = block_state.keys.sort.map { |index| block_state[index][:block] }
-          message.content = ContentBlocks.new(blocks) unless modeled_blocks?(blocks)
+          message.content = ContentBlocks.new(blocks) if replay_verbatim?(blocks)
         end
 
         # Thinking blocks arrive as content_block_start (type thinking / redacted_thinking,
