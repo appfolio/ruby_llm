@@ -502,4 +502,110 @@ RSpec.describe RubyLLM::Protocols::Converse::Streaming do
       )
     end
   end
+
+  describe 'replay order of streamed reasoning blocks' do
+    require 'aws-eventstream'
+
+    let(:config) do
+      RubyLLM::Configuration.new.tap do |c|
+        c.bedrock_region = 'us-west-2'
+        c.bedrock_api_key = 'static-key'
+        c.bedrock_secret_key = 'static-secret'
+      end
+    end
+    let(:model) do
+      RubyLLM::Model::Info.new(id: 'anthropic.claude-test', name: 'claude-test', provider: 'bedrock',
+                               created_at: nil, context_window: 200_000, max_output_tokens: 8192,
+                               modalities: { input: [], output: [] }, capabilities: [], pricing: {}, metadata: {})
+    end
+    let(:protocol) { RubyLLM::Protocols::Converse.new(RubyLLM::Providers::Bedrock.new(config), model) }
+
+    def wire_message(type, payload)
+      Aws::EventStream::Message.new(
+        headers: {
+          ':event-type' => Aws::EventStream::HeaderValue.new(value: type, type: 'string'),
+          ':message-type' => Aws::EventStream::HeaderValue.new(value: 'event', type: 'string')
+        },
+        payload: StringIO.new(JSON.generate(payload))
+      )
+    end
+
+    def stream(*messages)
+      encoder = Aws::EventStream::Encoder.new
+      stub_request(:post, %r{/model/anthropic\.claude-test/converse-stream\z})
+        .to_return(status: 200, body: messages.map { |message| encoder.encode(message) }.join,
+                   headers: { 'Content-Type' => 'application/vnd.amazon.eventstream' })
+      protocol.complete([RubyLLM::Message.new(role: :user, content: 'hi')], tools: {}, temperature: nil) { |_| nil }
+    end
+
+    def reasoning_events(index, text, signature)
+      [wire_message('contentBlockDelta', { 'contentBlockIndex' => index,
+                                           'delta' => { 'reasoningContent' => { 'text' => text } } }),
+       wire_message('contentBlockDelta', { 'contentBlockIndex' => index,
+                                           'delta' => { 'reasoningContent' => { 'signature' => signature } } }),
+       wire_message('contentBlockStop', { 'contentBlockIndex' => index })]
+    end
+
+    def text_events(index, *parts)
+      deltas = parts.map do |part|
+        wire_message('contentBlockDelta', { 'contentBlockIndex' => index, 'delta' => { 'text' => part } })
+      end
+      deltas + [wire_message('contentBlockStop', { 'contentBlockIndex' => index })]
+    end
+
+    def tool_use_events(index)
+      start = { 'toolUse' => { 'toolUseId' => 'call_1', 'name' => 'weather' } }
+      [wire_message('contentBlockStart', { 'contentBlockIndex' => index, 'start' => start }),
+       wire_message('contentBlockDelta', { 'contentBlockIndex' => index,
+                                           'delta' => { 'toolUse' => { 'input' => '{"city":"SF"}' } } }),
+       wire_message('contentBlockStop', { 'contentBlockIndex' => index })]
+    end
+
+    def reasoning(text, signature)
+      { 'reasoningContent' => { 'reasoningText' => { 'text' => text, 'signature' => signature } } }
+    end
+
+    def tool_use_block
+      { 'toolUse' => { 'toolUseId' => 'call_1', 'name' => 'weather', 'input' => { 'city' => 'SF' } } }
+    end
+
+    def replayed(message)
+      RubyLLM::Protocols::Converse::Chat.format_messages([RubyLLM::Message.new(role: :user, content: 'q'),
+                                                          message]).last[:content]
+    end
+
+    it 'keeps a streamed [reasoning, text, reasoning] reply as ContentBlocks, replayed in order' do
+      message = stream(*reasoning_events(0, 'a', 's1'), *text_events(1, '<'), *reasoning_events(2, 'b', 's2'),
+                       wire_message('messageStop', { 'stopReason' => 'end_turn' }))
+
+      expected = [reasoning('a', 's1'), { 'text' => '<' }, reasoning('b', 's2')]
+      expect(message.content).to be_a(RubyLLM::Protocols::Converse::ContentBlocks)
+      expect(message.content.value).to eq(expected)
+      expect(message.content.text).to eq('<')
+      expect(replayed(message)).to eq(expected)
+    end
+
+    it 'keeps a streamed [reasoning, text, reasoning, toolUse] reply as ContentBlocks, replayed in order' do
+      message = stream(*reasoning_events(0, 'a', 's1'), *text_events(1, 'Look', 'ing.'),
+                       *reasoning_events(2, 'b', 's2'), *tool_use_events(3),
+                       wire_message('messageStop', { 'stopReason' => 'tool_use' }))
+
+      expected = [reasoning('a', 's1'), { 'text' => 'Looking.' }, reasoning('b', 's2'), tool_use_block]
+      expect(message.content.value).to eq(expected)
+      expect(message.tool_calls['call_1'].arguments).to eq('city' => 'SF')
+      expect(message.thinking.blocks).to eq([reasoning('a', 's1'), reasoning('b', 's2')])
+      expect(replayed(message)).to eq(expected)
+    end
+
+    it 'renders a streamed reply whose reasoning leads exactly as before' do
+      message = stream(*reasoning_events(0, 'a', 's1'), *text_events(1, 'Looking.'), *tool_use_events(2),
+                       wire_message('messageStop', { 'stopReason' => 'tool_use' }))
+
+      expect(message.content).to eq('Looking.')
+      expect(replayed(message)).to eq(
+        [reasoning('a', 's1'), { text: 'Looking.' },
+         { toolUse: { toolUseId: 'call_1', name: 'weather', input: { 'city' => 'SF' } } }]
+      )
+    end
+  end
 end

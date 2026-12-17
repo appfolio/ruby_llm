@@ -183,18 +183,22 @@ module RubyLLM
         end
 
         def format_message_content(msg)
-          if msg.content.is_a?(RubyLLM::Content::Raw)
-            blocks = raw_blocks(msg.content.value)
-            return blocks if %i[assistant system].include?(msg.role)
-
-            return blocks.reject { |block| thinking_block?(block) }
-          end
+          return format_raw_message_content(msg) if msg.content.is_a?(RubyLLM::Content::Raw)
 
           blocks = []
           blocks.concat(format_thinking_blocks(msg.thinking) || []) if msg.role == :assistant
           blocks.concat(format_message_body(msg.content))
           blocks.concat(format_tool_use_blocks(msg)) if msg.tool_call?
           blocks
+        end
+
+        def format_raw_message_content(msg)
+          blocks = raw_blocks(msg.content.value)
+          case msg.role
+          when :assistant then blocks.map { |block| anthropic_block(block) }
+          when :system then blocks
+          else blocks.reject { |block| thinking_block?(block) }
+          end
         end
 
         def format_message_body(content)
@@ -239,6 +243,23 @@ module RubyLLM
             thinking: indifferent_fetch(text_block, :text) || '',
             signature: indifferent_fetch(text_block, :signature)
           }.compact
+        end
+
+        # Assistant Raw blocks in the Converse shape (a Converse::ContentBlocks reply) are
+        # translated block-for-block, keeping their order; Messages-shape blocks pass through.
+        def anthropic_block(block)
+          return block unless block.is_a?(Hash) && block_type(block).nil?
+
+          tool_use = indifferent_fetch(block, :toolUse)
+          if tool_use.is_a?(Hash)
+            return { type: 'tool_use', id: indifferent_fetch(tool_use, :toolUseId),
+                     name: indifferent_fetch(tool_use, :name), input: indifferent_fetch(tool_use, :input) || {} }
+          end
+
+          text = indifferent_fetch(block, :text)
+          return { type: 'text', text: text } if text.is_a?(String)
+
+          anthropic_thinking_block(block)
         end
 
         def indifferent_fetch(hash, key)
@@ -366,16 +387,28 @@ module RubyLLM
           )
         end
 
-        # A reply made only of text, thinking and tool_use blocks keeps today's format (content is
-        # the text). Any other block (compaction, server_tool_use, tool_search_tool_result, or a
-        # type added later) must go back on the next request exactly as received, so the whole
-        # list is kept as ContentBlocks, whose #text still returns the reply's text.
+        # A reply made only of text, thinking and tool_use blocks, with every thinking block
+        # leading, keeps today's format (content is the text). Any other block (compaction,
+        # server_tool_use, tool_search_tool_result, or a type added later) must go back on the
+        # next request exactly as received, and so must a thinking block that follows text or
+        # tool_use (re-rendering would move it, which Anthropic rejects for the latest assistant
+        # turn). Either way the whole list is kept as ContentBlocks, whose #text still returns the
+        # reply's text.
         def reply_content(blocks, text)
-          modeled_blocks?(blocks) ? text : ContentBlocks.new(blocks)
+          replay_verbatim?(blocks) ? ContentBlocks.new(blocks) : text
+        end
+
+        def replay_verbatim?(blocks)
+          !modeled_blocks?(blocks) || thinking_interleaved?(blocks)
         end
 
         def modeled_blocks?(blocks)
           blocks.all? { |block| MODELED_BLOCK_TYPES.include?(block['type']) }
+        end
+
+        def thinking_interleaved?(blocks)
+          first_other = blocks.index { |block| !thinking_block?(block) }
+          !first_other.nil? && blocks.drop(first_other).any? { |block| thinking_block?(block) }
         end
 
         # Reply fields the fork passes through unmodeled, as plain hashes: context_management

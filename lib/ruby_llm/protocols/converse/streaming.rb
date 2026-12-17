@@ -22,26 +22,63 @@ module RubyLLM
           @stream_accumulator = accumulator
           decoder = event_stream_decoder
           thinking_state = {}
+          block_state = {}
 
           response = post_event_stream(stream_url, payload, additional_headers) do |chunk|
-            parse_stream_chunk(decoder, chunk, accumulator, thinking_state, &block)
+            parse_stream_chunk(decoder, chunk, accumulator, thinking_state, block_state, &block)
           end
 
           message = accumulator.to_message(response)
+          apply_streamed_blocks(message, block_state)
           RubyLLM.logger.debug { "Stream completed: #{message.content}" }
           message
         end
 
-        def parse_stream_chunk(decoder, raw_chunk, accumulator, thinking_state)
+        def parse_stream_chunk(decoder, raw_chunk, accumulator, thinking_state, block_state = {})
           handle_non_eventstream_error_chunk(raw_chunk)
 
           decode_events(decoder, raw_chunk).each do |event|
-            chunk = build_chunk(event, thinking_state)
+            chunk = build_chunk(event, thinking_state, block_state)
             next unless chunk
 
             accumulator.add(chunk)
             yield chunk
           end
+        end
+
+        # Rebuilds the reply's block list, keyed by contentBlockIndex, in the shape the sync
+        # response returns, and keeps it as ContentBlocks when a reasoning block follows text or
+        # toolUse (see Chat#reply_content). Reasoning blocks are the finalized thinking.blocks
+        # entries; toolUse input is the accumulator's parsed arguments.
+        def apply_streamed_blocks(message, block_state)
+          blocks = block_state.keys.sort.filter_map { |index| streamed_block(block_state[index], message) }
+          message.content = ContentBlocks.new(blocks) if Chat.thinking_interleaved?(blocks)
+        end
+
+        def streamed_block(state, message)
+          case state[:kind]
+          when :reasoning then state[:block]
+          when :text then { 'text' => state[:text] }
+          when :tool_use
+            tool_call = message.tool_calls&.[](state[:id])
+            { 'toolUse' => { 'toolUseId' => state[:id], 'name' => tool_call&.name || state[:name],
+                             'input' => tool_call&.arguments || {} } }
+          end
+        end
+
+        def track_content_block(event, delta, block_state)
+          tool_use = event.dig('contentBlockStart', 'start', 'toolUse')
+          if tool_use
+            block_state[event.dig('contentBlockStart', 'contentBlockIndex')] =
+              { kind: :tool_use, id: tool_use['toolUseId'], name: tool_use['name'] }
+            return
+          end
+
+          index = event.dig('contentBlockDelta', 'contentBlockIndex')
+          return unless index && delta['text'].is_a?(String)
+
+          state = (block_state[index] ||= { kind: :text, text: +'' })
+          state[:text] << delta['text'] if state[:kind] == :text
         end
 
         def decode_events(decoder, raw_chunk)
@@ -71,11 +108,12 @@ module RubyLLM
           { type => event }
         end
 
-        def build_chunk(event, thinking_state = {})
+        def build_chunk(event, thinking_state = {}, block_state = {})
           raise_stream_error(event) if stream_error_event?(event)
 
           delta = normalized_delta(event)
           track_thinking_delta(event, delta, thinking_state)
+          track_content_block(event, delta, block_state)
           metadata_usage, usage = event_usage(event)
 
           Chunk.new(
@@ -85,7 +123,7 @@ module RubyLLM
             thinking: Thinking.build(
               text: extract_thinking_delta(delta),
               signature: extract_thinking_signature(event, delta),
-              blocks: extract_finalized_thinking_blocks(event, thinking_state)
+              blocks: extract_finalized_thinking_blocks(event, thinking_state, block_state)
             ),
             tool_calls: extract_tool_calls(event, delta),
             input_tokens: extract_input_tokens(metadata_usage, usage),
@@ -149,29 +187,34 @@ module RubyLLM
         # empty) is genuinely half-formed — e.g. truncated mid-thought before the model ever
         # emitted its closing signature — and stays dropped: Anthropic rejects replay of a
         # thinking block without a valid signature, so a half-formed block is worse than none.
-        def extract_finalized_thinking_blocks(event, thinking_state)
+        def extract_finalized_thinking_blocks(event, thinking_state, block_state = {})
           index = event.dig('contentBlockStop', 'contentBlockIndex')
           if index
             state = thinking_state.delete(index)
             return nil unless state
 
-            block = finalize_thinking_block(state)
+            block = record_reasoning_block(block_state, index, finalize_thinking_block(state))
             return block ? [block] : nil
           end
 
           return nil unless event.key?('messageStop') && thinking_state.any?
 
-          finalize_remaining_thinking_blocks(thinking_state)
+          finalize_remaining_thinking_blocks(thinking_state, block_state)
         end
 
-        def finalize_remaining_thinking_blocks(thinking_state)
+        def finalize_remaining_thinking_blocks(thinking_state, block_state = {})
           blocks = thinking_state.keys.sort.filter_map do |index|
             state = thinking_state.delete(index)
             next unless state[:redacted] || state[:signature]
 
-            finalize_thinking_block(state)
+            record_reasoning_block(block_state, index, finalize_thinking_block(state))
           end
           blocks.empty? ? nil : blocks
+        end
+
+        def record_reasoning_block(block_state, index, block)
+          block_state[index] = { kind: :reasoning, block: block } if block
+          block
         end
 
         def finalize_thinking_block(state)
