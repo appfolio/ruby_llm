@@ -25,6 +25,8 @@ RSpec.describe 'Bedrock registry prices' do # rubocop:disable RSpec/DescribeClas
     'us.anthropic.claude-haiku-4-5-20251001-v1:0' => [1, 5, 0.1, 1.25],
     'us.anthropic.claude-opus-5-5' => [4.4, 22, 0.22, 5.5],
     'us.anthropic.claude-sonnet-5-5' => [2.2, 11, 0.11, 2.75],
+    'us.anthropic.claude-opus-5-6' => [4.4, 22, 0.22, 5.5],
+    'us.anthropic.claude-sonnet-5-6' => [2.2, 11, 0.11, 2.75],
     'us.anthropic.claude-haiku-5-5' => [0.11, 0.55, 0.011, 0.1375],
     'us.anthropic.claude-fable-5-2' => [8.8, 44, 0.22, 11],
     'global.anthropic.claude-fable-5-2' => [8, 40, 0.2, 10]
@@ -69,10 +71,22 @@ RSpec.describe 'Bedrock registry prices' do # rubocop:disable RSpec/DescribeClas
       .to eq([{ type: 'effort', values: %w[low medium high xhigh max] }])
   end
 
+  it 'offers us.anthropic.claude-opus-5-6 effort only' do
+    expect(bedrock_model('us.anthropic.claude-opus-5-6').reasoning_options)
+      .to eq([{ type: 'effort', values: %w[low medium high xhigh max] }])
+  end
+
+  it 'offers us.anthropic.claude-sonnet-5-6 effort only' do
+    expect(bedrock_model('us.anthropic.claude-sonnet-5-6').reasoning_options)
+      .to eq([{ type: 'effort', values: %w[low medium high xhigh max] }])
+  end
+
   {
     'us.anthropic.claude-opus-5-5' => [1_000_000, 128_000],
     'us.anthropic.claude-fable-5-2' => [1_000_000, 128_000],
     'us.anthropic.claude-sonnet-5-5' => [1_000_000, 128_000],
+    'us.anthropic.claude-opus-5-6' => [1_000_000, 128_000],
+    'us.anthropic.claude-sonnet-5-6' => [1_000_000, 128_000],
     'openai.gpt-6-sol' => [1_050_000, 128_000],
     'openai.gpt-6-luna' => [1_050_000, 128_000],
     'openai.gpt-6.1-sol' => [1_050_000, 128_000],
